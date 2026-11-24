@@ -23,12 +23,17 @@ public abstract class FormaPagamento {
         this.valor = valor;
     }
 
+    /**
+     * Retorna a data da primeira efetivação, ou null enquanto o pagamento não for efetivado.
+     */
     public LocalDateTime getDataDoPagamento() {
         return dataDoPagamento;
     }
 
-    protected void registrarPagamento() {
-        this.dataDoPagamento = LocalDateTime.now();
+    protected final void registrarPagamento() {
+        if (dataDoPagamento == null) {
+            dataDoPagamento = LocalDateTime.now();
+        }
     }
 
     public abstract boolean processar();
