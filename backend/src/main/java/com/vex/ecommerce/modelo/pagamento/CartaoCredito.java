@@ -7,16 +7,26 @@ public class CartaoCredito extends FormaPagamento {
     private String numeroMascarado;
     private String bandeira;
     private int quantidadeDeParcelas;
+    private final BigDecimal limiteDisponivel;
 
     public CartaoCredito(
             BigDecimal valor,
             String numeroMascarado,
             String bandeira,
             int quantidadeDeParcelas) {
+        this(valor, numeroMascarado, bandeira, quantidadeDeParcelas, null);
+    }
+
+    public CartaoCredito(BigDecimal valor, String numeroMascarado, String bandeira,
+                         int quantidadeDeParcelas, BigDecimal limiteDisponivel) {
         super(valor);
+        if (limiteDisponivel != null && limiteDisponivel.signum() < 0) {
+            throw new IllegalArgumentException("Limite disponível não pode ser negativo");
+        }
         setNumeroMascarado(numeroMascarado);
         setBandeira(bandeira);
         setQuantidadeDeParcelas(quantidadeDeParcelas);
+        this.limiteDisponivel = limiteDisponivel;
     }
 
     public String getNumeroMascarado() {
@@ -55,6 +65,9 @@ public class CartaoCredito extends FormaPagamento {
 
     @Override
     public boolean processar() {
+        if (limiteDisponivel != null && getValor().compareTo(limiteDisponivel) > 0) {
+            return false;
+        }
         registrarPagamento();
         return true;
     }
@@ -63,5 +76,10 @@ public class CartaoCredito extends FormaPagamento {
     public String getResumo() {
         return super.getResumo() + String.format(
                 " (%s %s em %dx)", bandeira, numeroMascarado, quantidadeDeParcelas);
+    }
+
+    @Override
+    public String getDescricao() {
+        return "Cartão de crédito " + bandeira;
     }
 }
