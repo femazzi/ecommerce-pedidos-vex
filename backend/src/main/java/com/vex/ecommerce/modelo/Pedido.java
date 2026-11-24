@@ -1,6 +1,6 @@
 package com.vex.ecommerce.modelo;
 
-import com.vex.ecommerce.modelo.pagamento.FormaPagamento;
+import com.vex.ecommerce.modelo.pagamento.ProcessadorPagamento;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
@@ -15,7 +15,7 @@ public class Pedido {
     private Cliente cliente;
     private LocalDateTime data;
     private final List<ItemPedido> itens = new ArrayList<>();
-    private FormaPagamento formaPagamento;
+    private ProcessadorPagamento formaPagamento;
 
     public Pedido(String numero, Cliente cliente) {
         setNumero(numero);
@@ -49,7 +49,15 @@ public class Pedido {
         itens.add(item);
     }
 
-    public boolean pagarCom(FormaPagamento pagamento) {
+    public void adicionarItem(Produto produto) {
+        adicionarItem(produto, 1);
+    }
+
+    public boolean pagarCom(ProcessadorPagamento pagamento) {
+        return pagar(pagamento);
+    }
+
+    public boolean pagar(ProcessadorPagamento pagamento) {
         exigirPedidoEmAberto();
         if (itens.isEmpty()) {
             throw new IllegalStateException("Pedido sem itens não pode ser pago");
@@ -57,13 +65,10 @@ public class Pedido {
         if (pagamento == null) {
             throw new IllegalArgumentException("Forma de pagamento é obrigatória");
         }
-        if (pagamento.getDataDoPagamento() != null) {
+        if (pagamento.getComprovante() != null) {
             throw new IllegalStateException("Esta forma de pagamento já foi efetivada");
         }
-        if (pagamento.getValor().compareTo(calcularValorTotal()) != 0) {
-            throw new IllegalArgumentException("O valor do pagamento deve ser igual ao total do pedido");
-        }
-        if (!pagamento.processar()) {
+        if (!pagamento.processar(calcularValorTotal())) {
             return false;
         }
         formaPagamento = pagamento;
@@ -101,8 +106,12 @@ public class Pedido {
         return Collections.unmodifiableList(itens);
     }
 
-    public FormaPagamento getFormaPagamento() {
+    public ProcessadorPagamento getFormaPagamento() {
         return formaPagamento;
+    }
+
+    public SituacaoPedido getSituacao() {
+        return formaPagamento == null ? SituacaoPedido.ABERTO : SituacaoPedido.PAGO;
     }
 
     @Override
