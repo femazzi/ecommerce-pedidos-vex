@@ -279,6 +279,14 @@ O [registro funcional](docs/a08-testes-funcionais.md) descreve os cenários e a 
 
 ---
 
+## Decisões da Aula 09
+
+Cadastro, estoque e pagamento distinguem entradas inválidas de falhas de negócio recuperáveis.
+O [mapa de exceções](docs/a09-mapa-de-excecoes.md) registra os tipos, as orientações
+exibidas no console e os cenários que servirão de base aos testes da Aula 10.
+
+---
+
 ## Licença MIT
 
 Projeto **acadêmico**, desenvolvido para fins educacionais na **Faculdade de Tecnologia SENAI "Antonio Adolpho Lobbe"**.
@@ -287,4 +295,4 @@ Projeto **acadêmico**, desenvolvido para fins educacionais na **Faculdade de Te
 
 ## Status do Projeto
 
-**Em desenvolvimento — Aula 08**
+**Em desenvolvimento — Aula 09**

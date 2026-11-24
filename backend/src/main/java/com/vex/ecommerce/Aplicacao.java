@@ -1,6 +1,8 @@
 package com.vex.ecommerce;
 
 import com.vex.ecommerce.excecao.ECommerceException;
+import com.vex.ecommerce.excecao.CadastroDuplicadoException;
+import com.vex.ecommerce.excecao.ClienteNaoEncontradoException;
 import com.vex.ecommerce.excecao.EstoqueInsuficienteException;
 import com.vex.ecommerce.excecao.PagamentoRecusadoException;
 import com.vex.ecommerce.excecao.PedidoInvalidoException;
@@ -15,6 +17,7 @@ import com.vex.ecommerce.modelo.pagamento.Pix;
 import com.vex.ecommerce.modelo.pagamento.ProcessadorPagamento;
 import com.vex.ecommerce.modelo.pagamento.TipoChavePix;
 import com.vex.ecommerce.modelo.pagamento.ValeCompras;
+import com.vex.ecommerce.servico.Cadastro;
 import com.vex.ecommerce.util.PedidoUtils; // Se tiver a classe da Aula 03
 
 import java.math.BigDecimal;
@@ -26,7 +29,8 @@ public class Aplicacao {
         try {
             executar(args);
         } catch (ECommerceException | IllegalArgumentException | IllegalStateException erro) {
-            System.err.println(erro.getMessage());
+            System.err.println("Não foi possível concluir a operação. " + erro.getMessage());
+            System.exit(1);
         }
     }
 
@@ -37,6 +41,10 @@ public class Aplicacao {
         }
         if (args.length == 1 && "--verificar-a08".equals(args[0])) {
             verificarPagamentos();
+            return;
+        }
+        if (args.length == 1 && "--verificar-a09".equals(args[0])) {
+            verificarExcecoes();
             return;
         }
 
@@ -190,7 +198,7 @@ public class Aplicacao {
         void executar() throws ECommerceException;
     }
 
-    private static void esperarExcecao(String cenario, Class<? extends Exception> tipo, Acao acao)
+    private static <E extends Exception> E esperarExcecao(String cenario, Class<E> tipo, Acao acao)
             throws ECommerceException {
         try {
             acao.executar();
@@ -198,9 +206,67 @@ public class Aplicacao {
             if (!tipo.isInstance(erro)) {
                 throw erro;
             }
-            System.out.println("OK: " + cenario + " (" + erro.getClass().getSimpleName() + ")");
-            return;
+            System.out.println("OK: " + cenario + " (" + erro.getClass().getSimpleName() + ") — " + erro.getMessage());
+            return tipo.cast(erro);
         }
         throw new AssertionError("Exceção esperada: " + cenario);
+    }
+
+    private static void verificarExcecoes() throws ECommerceException {
+        BigDecimal valor = new BigDecimal("150.00");
+        Cadastro cadastro = new Cadastro();
+        Produto produto = new Produto("A09-001", "Teclado", valor, 3);
+        Cliente cliente = new Cliente("Cliente de teste", "529.982.247-25", "cliente@example.com", "11999998888", "Rua A");
+
+        esperarExcecao("produto sem nome", IllegalArgumentException.class,
+                () -> new Produto("NOME", " ", valor, 3));
+        esperarExcecao("preço negativo", IllegalArgumentException.class,
+                () -> new Produto("NEGATIVO", "Teclado", valor.negate(), 3));
+        esperarExcecao("preço zero", IllegalArgumentException.class,
+                () -> new Produto("ZERO", "Teclado", BigDecimal.ZERO, 3));
+        esperarExcecao("preço nulo", IllegalArgumentException.class,
+                () -> new Produto("NULO", "Teclado", null, 3));
+        esperarExcecao("estoque negativo", IllegalArgumentException.class,
+                () -> new Produto("ESTOQUE", "Teclado", valor, -1));
+        esperarExcecao("cliente sem nome", IllegalArgumentException.class,
+                () -> new Cliente(" ", "52998224725", "cliente@example.com", "11999998888", "Rua A"));
+        esperarExcecao("cliente com e-mail malformado", IllegalArgumentException.class,
+                () -> new Cliente("Cliente", "52998224725", "cliente@", "11999998888", "Rua A"));
+        esperarExcecao("cliente com CPF inválido", IllegalArgumentException.class,
+                () -> new Cliente("Cliente", "52998224726", "cliente@example.com", "11999998888", "Rua A"));
+
+        cadastro.cadastrarProduto(produto);
+        cadastro.cadastrarCliente(cliente);
+        esperarExcecao("produto duplicado", CadastroDuplicadoException.class,
+                () -> cadastro.cadastrarProduto(new Produto(produto.getCodigo(), "Outro", valor, 1)));
+        esperarExcecao("CPF duplicado com formatação diferente", CadastroDuplicadoException.class,
+                () -> cadastro.cadastrarCliente(new Cliente("Outro", "52998224725", "outro@example.com",
+                        "11999998888", "Rua B")));
+        esperarExcecao("cliente não encontrado", ClienteNaoEncontradoException.class,
+                () -> cadastro.buscarCliente("111.444.777-35"));
+        conferir("o cadastro preserva o cliente original", cadastro.buscarCliente("52998224725") == cliente);
+
+        Pedido pedido = new Pedido("PED-A09", cadastro.buscarCliente("52998224725"));
+        EstoqueInsuficienteException falta = esperarExcecao("50 unidades para estoque de 3",
+                EstoqueInsuficienteException.class, () -> pedido.adicionarItem(produto, 50));
+        conferir("a falta de estoque informa os dados e preserva o pedido",
+                falta.getCodigoProduto().equals(produto.getCodigo()) && falta.getQuantidadeSolicitada() == 50
+                        && falta.getQuantidadeDisponivel() == 3 && pedido.getItens().isEmpty()
+                        && produto.getQuantidadeEmEstoque() == 3);
+        pedido.adicionarItem(produto);
+
+        CartaoCredito cartaoRecusado = new CartaoCredito(valor, "**** 1234", "Visa", 3, new BigDecimal("100.00"));
+        PagamentoRecusadoException recusa = esperarExcecao("cartão sem limite", PagamentoRecusadoException.class,
+                () -> pedido.pagar(cartaoRecusado));
+        conferir("a recusa preserva o estado e o estoque",
+                recusa.getNumeroPedido().equals(pedido.getNumero()) && recusa.getValor().compareTo(valor) == 0
+                        && pedido.getSituacao() == SituacaoPedido.ABERTO && pedido.getFormaPagamento() == null
+                        && cartaoRecusado.getComprovante() == null && produto.getQuantidadeEmEstoque() == 2);
+        Pix pix = new Pix(valor, "cliente@example.com", TipoChavePix.EMAIL);
+        conferir("cadastro, pedido e Pix válidos finalizam o fluxo", pedido.pagar(pix)
+                && pedido.getSituacao() == SituacaoPedido.PAGO && pix.getComprovante() != null);
+        esperarExcecao("pedido pago pela segunda vez", PedidoInvalidoException.class, () -> pedido.pagar(pix));
+        conferir("a segunda tentativa preserva o pagamento original",
+                pedido.getFormaPagamento() == pix && produto.getQuantidadeEmEstoque() == 2);
     }
 }

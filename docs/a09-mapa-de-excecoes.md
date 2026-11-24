@@ -26,7 +26,20 @@ As formas de pagamento preservam o contrato da A08. `processar(valor)` devolve `
 
 ## Registro de execução
 
-A execução da demonstração será registrada neste documento após a implementação.
+Com Java 17 ou superior e Maven, execute a partir da raiz do repositório:
+
+```powershell
+mvn -f backend/pom.xml compile
+java -cp backend/target/classes com.vex.ecommerce.Aplicacao --verificar-a07
+java -cp backend/target/classes com.vex.ecommerce.Aplicacao --verificar-a08
+java -cp backend/target/classes com.vex.ecommerce.Aplicacao --verificar-a09
+```
+
+As demonstrações passaram com **17**, **14** e **19** verificações, respectivamente, após compilação com `javac --release 17`.
+
+- **Cadastro:** entradas inválidas foram recusadas. Códigos de produto e CPFs repetidos foram detectados, inclusive com CPF mascarado em apenas uma das entradas. Uma consulta sem registro retornou a exceção esperada.
+- **Pedido:** a tentativa de adicionar 50 unidades informou as 3 disponíveis e preservou a lista e o estoque. Pedido vazio e alterações após pagamento foram recusados.
+- **Pagamento:** cartão com limite insuficiente e boleto pendente mantiveram o pedido ABERTO, sem comprovante. O Pix aprovou o pedido válido. A segunda tentativa preservou o primeiro vínculo e o estoque.
 
 ## Revisão cruzada
 
