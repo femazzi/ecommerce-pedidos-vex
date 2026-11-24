@@ -262,6 +262,15 @@ métodos de negócio e exposta como coleção somente leitura.
 
 ---
 
+## Decisões da Aula 07
+
+O pedido cria seus próprios itens e preserva o preço praticado em cada inclusão.
+Adições do mesmo produto geram linhas separadas, permitindo registrar preços diferentes.
+O pagamento é opcional durante a montagem e só fica vinculado após aprovação.
+Consulte o [modelo de domínio](docs/a07-modelo-de-dominio.md) para ver o diagrama e reproduzir os cenários de integridade.
+
+---
+
 ## Licença MIT
 
 Projeto **acadêmico**, desenvolvido para fins educacionais na **Faculdade de Tecnologia SENAI "Antonio Adolpho Lobbe"**.
@@ -270,4 +279,4 @@ Projeto **acadêmico**, desenvolvido para fins educacionais na **Faculdade de Te
 
 ## Status do Projeto
 
-**Em desenvolvimento — Aula 06**
+**Em desenvolvimento — Aula 07**
