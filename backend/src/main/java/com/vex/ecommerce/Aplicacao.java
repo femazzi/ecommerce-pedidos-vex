@@ -1,7 +1,6 @@
 package com.vex.ecommerce;
 
 import com.vex.ecommerce.modelo.Cliente;
-import com.vex.ecommerce.modelo.ItemPedido;
 import com.vex.ecommerce.modelo.Pedido;
 import com.vex.ecommerce.modelo.Produto;
 import com.vex.ecommerce.modelo.pagamento.Boleto;
@@ -39,11 +38,8 @@ public class Aplicacao {
         Pedido pedido = new Pedido(numeroPedido, cliente);
 
         // 4. Criando itens e adicionando ao pedido
-        ItemPedido item1 = new ItemPedido(teclado, 2);
-        ItemPedido item2 = new ItemPedido(monitor, 1);
-
-        pedido.adicionarItem(item1);
-        pedido.adicionarItem(item2);
+        pedido.adicionarItem(teclado, 2);
+        pedido.adicionarItem(monitor, 1);
 
         // 5. Imprimindo o pedido completo (chama o toString do Pedido)
         System.out.println(pedido);

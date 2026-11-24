@@ -12,13 +12,12 @@ public class Pedido {
     private String numero;
     private Cliente cliente;
     private LocalDateTime data;
-    private List<ItemPedido> itens;
+    private final List<ItemPedido> itens = new ArrayList<>();
 
     public Pedido(String numero, Cliente cliente) {
         setNumero(numero);
         setCliente(cliente);
         this.data = LocalDateTime.now();
-        this.itens = new ArrayList<>();
     }
 
     private void setNumero(String numero) {
@@ -36,12 +35,14 @@ public class Pedido {
     }
 
     // Métodos de negócio
-    public void adicionarItem(ItemPedido item) {
-        if (item == null) {
-            throw new IllegalArgumentException("Item do pedido é obrigatório");
+    public void adicionarItem(Produto produto, int quantidade) {
+        ItemPedido item = new ItemPedido(produto, quantidade);
+        if (!produto.temEstoqueDisponivel(quantidade)) {
+            throw new IllegalStateException("Produto indisponível para a quantidade solicitada: "
+                    + produto.getNome() + ". Estoque atual: " + produto.getQuantidadeEmEstoque());
         }
-        item.getProduto().baixarEstoque(item.getQuantidade());
-        this.itens.add(item);
+        produto.baixarEstoque(quantidade);
+        itens.add(item);
     }
 
     public BigDecimal calcularValorTotal() {

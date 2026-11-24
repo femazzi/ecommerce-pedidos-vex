@@ -8,7 +8,7 @@ public class ItemPedido {
     private int quantidade;
     private BigDecimal precoPraticado; // Registra o preço no momento da compra
 
-    public ItemPedido(Produto produto, int quantidade) {
+    ItemPedido(Produto produto, int quantidade) {
         setProduto(produto);
         setQuantidade(quantidade);
         setPrecoPraticado(produto.getPreco()); // Congela o preço atual do produto
