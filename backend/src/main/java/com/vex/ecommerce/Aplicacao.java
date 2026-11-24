@@ -8,6 +8,7 @@ import com.vex.ecommerce.modelo.pagamento.Boleto;
 import com.vex.ecommerce.modelo.pagamento.CartaoCredito;
 import com.vex.ecommerce.modelo.pagamento.FormaPagamento;
 import com.vex.ecommerce.modelo.pagamento.Pix;
+import com.vex.ecommerce.modelo.pagamento.TipoChavePix;
 import com.vex.ecommerce.util.PedidoUtils; // Se tiver a classe da Aula 03
 
 import java.math.BigDecimal;
@@ -53,7 +54,7 @@ public class Aplicacao {
         System.out.println(monitor);
 
         FormaPagamento[] pagamentos = {
-                new Pix(new BigDecimal("150.00"), "cliente@email.com"),
+                new Pix(new BigDecimal("150.00"), "cliente@email.com", TipoChavePix.EMAIL),
                 new Boleto(
                         new BigDecimal("300.00"),
                         "00190500954014481606906809350314337370000000100",
