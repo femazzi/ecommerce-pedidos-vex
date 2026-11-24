@@ -1,5 +1,9 @@
 package com.vex.ecommerce;
 
+import com.vex.ecommerce.excecao.ECommerceException;
+import com.vex.ecommerce.excecao.EstoqueInsuficienteException;
+import com.vex.ecommerce.excecao.PagamentoRecusadoException;
+import com.vex.ecommerce.excecao.PedidoInvalidoException;
 import com.vex.ecommerce.modelo.Cliente;
 import com.vex.ecommerce.modelo.Pedido;
 import com.vex.ecommerce.modelo.Produto;
@@ -19,6 +23,14 @@ import java.time.LocalDate;
 public class Aplicacao {
 
     public static void main(String[] args) {
+        try {
+            executar(args);
+        } catch (ECommerceException | IllegalArgumentException | IllegalStateException erro) {
+            System.err.println(erro.getMessage());
+        }
+    }
+
+    private static void executar(String[] args) throws ECommerceException {
         if (args.length == 1 && "--verificar-a07".equals(args[0])) {
             verificarRelacionamentos();
             return;
@@ -39,7 +51,7 @@ public class Aplicacao {
         // 2. Criando cliente
         Cliente cliente = new Cliente(
                 "Maria Silva", 
-                "123.456.789-00", 
+                "529.982.247-25",
                 "maria@email.com", 
                 "(16) 99999-8888", 
                 "Rua das Flores, 123 - São Carlos/SP"
@@ -62,9 +74,9 @@ public class Aplicacao {
         System.out.println(monitor);
     }
 
-    private static void verificarPagamentos() {
+    private static void verificarPagamentos() throws ECommerceException {
         BigDecimal valor = new BigDecimal("150.00");
-        Cliente cliente = new Cliente("Cliente de teste", "123.456.789-00", "cliente@example.com", "11999998888", "Rua A");
+        Cliente cliente = new Cliente("Cliente de teste", "529.982.247-25", "cliente@example.com", "11999998888", "Rua A");
         Boleto boleto = new Boleto(valor, "123", LocalDate.now().plusDays(3));
         CartaoCredito cartao = new CartaoCredito(valor, "**** 1234", "Visa", 3);
         ValeCompras vale = new ValeCompras(valor, new BigDecimal("200.00"));
@@ -78,11 +90,15 @@ public class Aplicacao {
         for (CenarioPagamento cenario : cenarios) {
             ProcessadorPagamento forma = cenario.forma();
             Pedido pedido = pedidoComUmItem(cliente, valor);
-            boolean aprovado = pedido.pagar(forma);
-            conferir(forma.getDescricao() + (aprovado ? " aprovado" : " ainda não aprovado"),
-                    aprovado == cenario.aprovado()
-                            && pedido.getSituacao() == (aprovado ? SituacaoPedido.PAGO : SituacaoPedido.ABERTO)
-                            && (forma.getComprovante() != null) == aprovado);
+            if (cenario.aprovado()) {
+                conferir(forma.getDescricao() + " aprovado", pedido.pagar(forma)
+                        && pedido.getSituacao() == SituacaoPedido.PAGO && forma.getComprovante() != null);
+            } else {
+                esperarExcecao(forma.getDescricao() + " ainda não aprovado", PagamentoRecusadoException.class,
+                        () -> pedido.pagar(forma));
+                conferir("pedido aberto e sem comprovante",
+                        pedido.getSituacao() == SituacaoPedido.ABERTO && forma.getComprovante() == null);
+            }
         }
         conferir("cartão inclui a bandeira no comprovante", cartao.getComprovante().contains("Visa"));
         conferir("vale-compras desconta o valor uma vez", vale.processar(valor)
@@ -95,25 +111,25 @@ public class Aplicacao {
         Pedido aberto = pedidoComUmItem(cliente, valor);
         esperarExcecao("cartão com 15 parcelas", IllegalArgumentException.class,
                 () -> new CartaoCredito(valor, "**** 1234", "Visa", 15));
-        esperarExcecao("pedido vazio", IllegalStateException.class,
+        esperarExcecao("pedido vazio", PedidoInvalidoException.class,
                 () -> new Pedido("VAZIO", cliente).pagar(new Pix(valor, "cliente@example.com", TipoChavePix.EMAIL)));
         esperarExcecao("processador nulo", IllegalArgumentException.class, () -> aberto.pagar(null));
         conferir("primeiro pagamento aprovado", aberto.pagar(new Pix(valor, "cliente@example.com", TipoChavePix.EMAIL)));
-        esperarExcecao("pedido já pago", IllegalStateException.class,
+        esperarExcecao("pedido já pago", PedidoInvalidoException.class,
                 () -> aberto.pagar(new Pix(valor, "cliente@example.com", TipoChavePix.EMAIL)));
     }
 
     private record CenarioPagamento(ProcessadorPagamento forma, boolean aprovado) {}
 
-    private static Pedido pedidoComUmItem(Cliente cliente, BigDecimal preco) {
+    private static Pedido pedidoComUmItem(Cliente cliente, BigDecimal preco) throws ECommerceException {
         Pedido pedido = new Pedido(PedidoUtils.gerarNumeroDoPedido(), cliente);
         pedido.adicionarItem(new Produto("TEC-001", "Teclado", preco, 1));
         return pedido;
     }
 
-    private static void verificarRelacionamentos() {
+    private static void verificarRelacionamentos() throws ECommerceException {
         Cliente cliente = new Cliente(
-                "Cliente de teste", "123.456.789-00", "cliente@example.com", "11999998888", "Rua A");
+                "Cliente de teste", "529.982.247-25", "cliente@example.com", "11999998888", "Rua A");
         Produto produto = new Produto("A07-001", "Teclado", new BigDecimal("100.00"), 4);
         Pedido pedido = new Pedido("PED-A07", cliente);
 
@@ -121,8 +137,8 @@ public class Aplicacao {
         esperarExcecao("produto nulo", IllegalArgumentException.class, () -> pedido.adicionarItem(null, 1));
         esperarExcecao("quantidade zero", IllegalArgumentException.class, () -> pedido.adicionarItem(produto, 0));
         esperarExcecao("quantidade negativa", IllegalArgumentException.class, () -> pedido.adicionarItem(produto, -1));
-        esperarExcecao("estoque insuficiente", IllegalStateException.class, () -> pedido.adicionarItem(produto, 5));
-        esperarExcecao("pagamento de pedido vazio", IllegalStateException.class, () -> pedido.pagarCom(
+        esperarExcecao("estoque insuficiente", EstoqueInsuficienteException.class, () -> pedido.adicionarItem(produto, 5));
+        esperarExcecao("pagamento de pedido vazio", PedidoInvalidoException.class, () -> pedido.pagarCom(
                 new Pix(new BigDecimal("100.00"), "cliente@example.com", TipoChavePix.EMAIL)));
         conferir("falhas preservam itens, estoque e pagamento",
                 pedido.getItens().isEmpty() && produto.getQuantidadeEmEstoque() == 4
@@ -148,17 +164,17 @@ public class Aplicacao {
                 return false;
             }
         };
+        esperarExcecao("pagamento recusado", PagamentoRecusadoException.class, () -> pedido.pagarCom(recusado));
         conferir("pagamento recusado mantém pedido aberto e estoque intacto",
-                !pedido.pagarCom(recusado) && pedido.getFormaPagamento() == null
-                        && produto.getQuantidadeEmEstoque() == 1);
+                pedido.getFormaPagamento() == null && produto.getQuantidadeEmEstoque() == 1);
         FormaPagamento pagamento = new Pix(new BigDecimal("340.0"), "cliente@example.com", TipoChavePix.EMAIL);
         conferir("pagamento aprovado e vinculado", pedido.pagarCom(pagamento) && pedido.getFormaPagamento() == pagamento);
-        esperarExcecao("segundo pagamento", IllegalStateException.class, () -> pedido.pagarCom(pagamento));
-        esperarExcecao("alteração de pedido pago", IllegalStateException.class, () -> pedido.adicionarItem(produto, 1));
+        esperarExcecao("segundo pagamento", PedidoInvalidoException.class, () -> pedido.pagarCom(pagamento));
+        esperarExcecao("alteração de pedido pago", PedidoInvalidoException.class, () -> pedido.adicionarItem(produto, 1));
         Pedido outroPedido = new Pedido("OUTRO-PED-A07", cliente);
         Produto outroProduto = new Produto("A07-002", "Monitor", new BigDecimal("340.00"), 1);
         outroPedido.adicionarItem(outroProduto, 1);
-        esperarExcecao("reutilização de pagamento efetivado", IllegalStateException.class,
+        esperarExcecao("reutilização de pagamento efetivado", PedidoInvalidoException.class,
                 () -> outroPedido.pagarCom(pagamento));
     }
 
@@ -169,10 +185,16 @@ public class Aplicacao {
         System.out.println("OK: " + cenario);
     }
 
-    private static void esperarExcecao(String cenario, Class<? extends RuntimeException> tipo, Runnable acao) {
+    @FunctionalInterface
+    private interface Acao {
+        void executar() throws ECommerceException;
+    }
+
+    private static void esperarExcecao(String cenario, Class<? extends Exception> tipo, Acao acao)
+            throws ECommerceException {
         try {
-            acao.run();
-        } catch (RuntimeException erro) {
+            acao.executar();
+        } catch (ECommerceException | RuntimeException erro) {
             if (!tipo.isInstance(erro)) {
                 throw erro;
             }
