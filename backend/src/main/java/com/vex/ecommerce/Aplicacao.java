@@ -3,11 +3,14 @@ package com.vex.ecommerce;
 import com.vex.ecommerce.modelo.Cliente;
 import com.vex.ecommerce.modelo.Pedido;
 import com.vex.ecommerce.modelo.Produto;
+import com.vex.ecommerce.modelo.SituacaoPedido;
 import com.vex.ecommerce.modelo.pagamento.Boleto;
 import com.vex.ecommerce.modelo.pagamento.CartaoCredito;
 import com.vex.ecommerce.modelo.pagamento.FormaPagamento;
 import com.vex.ecommerce.modelo.pagamento.Pix;
+import com.vex.ecommerce.modelo.pagamento.ProcessadorPagamento;
 import com.vex.ecommerce.modelo.pagamento.TipoChavePix;
+import com.vex.ecommerce.modelo.pagamento.ValeCompras;
 import com.vex.ecommerce.util.PedidoUtils; // Se tiver a classe da Aula 03
 
 import java.math.BigDecimal;
@@ -18,6 +21,10 @@ public class Aplicacao {
     public static void main(String[] args) {
         if (args.length == 1 && "--verificar-a07".equals(args[0])) {
             verificarRelacionamentos();
+            return;
+        }
+        if (args.length == 1 && "--verificar-a08".equals(args[0])) {
+            verificarPagamentos();
             return;
         }
 
@@ -53,22 +60,55 @@ public class Aplicacao {
         System.out.println("\n--- Estoque Atualizado após a compra ---");
         System.out.println(teclado);
         System.out.println(monitor);
+    }
 
-        FormaPagamento[] pagamentos = {
-                new Pix(new BigDecimal("150.00"), "cliente@email.com", TipoChavePix.EMAIL),
-                new Boleto(
-                        new BigDecimal("300.00"),
-                        "00190500954014481606906809350314337370000000100",
-                        LocalDate.now().plusDays(3)),
-                new CartaoCredito(
-                        new BigDecimal("899.90"), "**** 1234", "Visa", 3)
+    private static void verificarPagamentos() {
+        BigDecimal valor = new BigDecimal("150.00");
+        Cliente cliente = new Cliente("Cliente de teste", "123.456.789-00", "cliente@example.com", "11999998888", "Rua A");
+        Boleto boleto = new Boleto(valor, "123", LocalDate.now().plusDays(3));
+        CartaoCredito cartao = new CartaoCredito(valor, "**** 1234", "Visa", 3);
+        ValeCompras vale = new ValeCompras(valor, new BigDecimal("200.00"));
+        CenarioPagamento[] cenarios = {
+                new CenarioPagamento(new Pix(valor, "cliente@example.com", TipoChavePix.EMAIL), true),
+                new CenarioPagamento(boleto, false),
+                new CenarioPagamento(cartao, true),
+                new CenarioPagamento(vale, true)
         };
 
-        System.out.println("\n--- Formas de Pagamento ---");
-        for (FormaPagamento pagamento : pagamentos) {
-            System.out.println(pagamento.getResumo());
-            System.out.println("Processado: " + pagamento.processar());
+        for (CenarioPagamento cenario : cenarios) {
+            ProcessadorPagamento forma = cenario.forma();
+            Pedido pedido = pedidoComUmItem(cliente, valor);
+            boolean aprovado = pedido.pagar(forma);
+            conferir(forma.getDescricao() + (aprovado ? " aprovado" : " ainda não aprovado"),
+                    aprovado == cenario.aprovado()
+                            && pedido.getSituacao() == (aprovado ? SituacaoPedido.PAGO : SituacaoPedido.ABERTO)
+                            && (forma.getComprovante() != null) == aprovado);
         }
+        conferir("cartão inclui a bandeira no comprovante", cartao.getComprovante().contains("Visa"));
+        conferir("vale-compras desconta o valor uma vez", vale.processar(valor)
+                && vale.getSaldo().compareTo(new BigDecimal("50.00")) == 0);
+        conferir("vale-compras recusa saldo insuficiente",
+                !new ValeCompras(valor, BigDecimal.ZERO).processar(valor));
+        boleto.compensar();
+        conferir("boleto compensado pode ser aprovado", pedidoComUmItem(cliente, valor).pagar(boleto));
+
+        Pedido aberto = pedidoComUmItem(cliente, valor);
+        esperarExcecao("cartão com 15 parcelas", IllegalArgumentException.class,
+                () -> new CartaoCredito(valor, "**** 1234", "Visa", 15));
+        esperarExcecao("pedido vazio", IllegalStateException.class,
+                () -> new Pedido("VAZIO", cliente).pagar(new Pix(valor, "cliente@example.com", TipoChavePix.EMAIL)));
+        esperarExcecao("processador nulo", IllegalArgumentException.class, () -> aberto.pagar(null));
+        conferir("primeiro pagamento aprovado", aberto.pagar(new Pix(valor, "cliente@example.com", TipoChavePix.EMAIL)));
+        esperarExcecao("pedido já pago", IllegalStateException.class,
+                () -> aberto.pagar(new Pix(valor, "cliente@example.com", TipoChavePix.EMAIL)));
+    }
+
+    private record CenarioPagamento(ProcessadorPagamento forma, boolean aprovado) {}
+
+    private static Pedido pedidoComUmItem(Cliente cliente, BigDecimal preco) {
+        Pedido pedido = new Pedido(PedidoUtils.gerarNumeroDoPedido(), cliente);
+        pedido.adicionarItem(new Produto("TEC-001", "Teclado", preco, 1));
+        return pedido;
     }
 
     private static void verificarRelacionamentos() {

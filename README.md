@@ -271,6 +271,14 @@ Consulte o [modelo de domínio](docs/a07-modelo-de-dominio.md) para ver o diagra
 
 ---
 
+## Decisões da Aula 08
+
+O pedido usa o contrato `ProcessadorPagamento`. O boleto fica pendente até a
+compensação e o vale-compras demonstra a extensão do módulo sem mudar o domínio existente.
+O [registro funcional](docs/a08-testes-funcionais.md) descreve os cenários e a prova de extensão.
+
+---
+
 ## Licença MIT
 
 Projeto **acadêmico**, desenvolvido para fins educacionais na **Faculdade de Tecnologia SENAI "Antonio Adolpho Lobbe"**.
@@ -279,4 +287,4 @@ Projeto **acadêmico**, desenvolvido para fins educacionais na **Faculdade de Te
 
 ## Status do Projeto
 
-**Em desenvolvimento — Aula 07**
+**Em desenvolvimento — Aula 08**
