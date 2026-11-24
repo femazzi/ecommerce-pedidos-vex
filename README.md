@@ -229,6 +229,8 @@ As branches seguirão o padrão:
 
 ## Decisões das Aulas 05 e 06
 
+O [registro de herança da Aula 06](docs/a06-registro-de-heranca.md) detalha as regras de pagamento, a decisão de composição e o diagrama editável.
+
 O domínio passou a aplicar encapsulamento com validações nos setters,
 construtores e métodos que alteram estado. O código do produto, documentos,
 números de pedido e dados internos dos itens não podem ser alterados

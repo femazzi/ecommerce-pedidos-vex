@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mxfile host="app.diagrams.net">
+  <diagram id="a06-hierarquias" name="Hierarquias da Aula 06">
+    <mxGraphModel grid="1" gridSize="10" page="1" pageWidth="920" pageHeight="650">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="titulo" value="Vex | Hierarquias do domínio — Aula 06" style="text;align=left;fontSize=24;fontStyle=1;fontColor=#0F172A;" vertex="1" parent="1">
+          <mxGeometry x="30" y="20" width="860" height="35" as="geometry"/>
+        </mxCell>
+        <mxCell id="pessoa" value="«abstrata»&#xa;Pessoa&#xa;nome: String · documento: String&#xa;getIdentificacao() · getResumo()" style="whiteSpace=wrap;align=center;verticalAlign=middle;fillColor=#E0F2FE;strokeColor=#0369A1;fontColor=#0F172A;fontSize=15;" vertex="1" parent="1">
+          <mxGeometry x="325" y="75" width="270" height="96" as="geometry"/>
+        </mxCell>
+        <mxCell id="cliente" value="Cliente&#xa;e-mail · telefone · endereço" style="whiteSpace=wrap;fillColor=#F8FAFC;strokeColor=#475569;fontColor=#0F172A;fontSize=15;" vertex="1" parent="1">
+          <mxGeometry x="175" y="228" width="240" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="funcionario" value="Funcionario&#xa;matrícula · cargo" style="whiteSpace=wrap;fillColor=#F8FAFC;strokeColor=#475569;fontColor=#0F172A;fontSize=15;" vertex="1" parent="1">
+          <mxGeometry x="505" y="228" width="240" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="pagamento" value="«abstrata»&#xa;FormaPagamento&#xa;valor: BigDecimal · dataDoPagamento: LocalDateTime&#xa;processar() · getResumo()" style="whiteSpace=wrap;align=center;verticalAlign=middle;fillColor=#E0F2FE;strokeColor=#0369A1;fontColor=#0F172A;fontSize=15;" vertex="1" parent="1">
+          <mxGeometry x="265" y="340" width="390" height="96" as="geometry"/>
+        </mxCell>
+        <mxCell id="cartao" value="CartaoCredito&#xa;número mascarado · bandeira&#xa;quantidade de parcelas" style="whiteSpace=wrap;fillColor=#F8FAFC;strokeColor=#475569;fontColor=#0F172A;fontSize=15;" vertex="1" parent="1">
+          <mxGeometry x="30" y="505" width="250" height="86" as="geometry"/>
+        </mxCell>
+        <mxCell id="boleto" value="Boleto&#xa;código de barras&#xa;data de vencimento" style="whiteSpace=wrap;fillColor=#F8FAFC;strokeColor=#475569;fontColor=#0F172A;fontSize=15;" vertex="1" parent="1">
+          <mxGeometry x="335" y="505" width="250" height="86" as="geometry"/>
+        </mxCell>
+        <mxCell id="pix" value="Pix&#xa;chave&#xa;tipoDaChave: TipoChavePix" style="whiteSpace=wrap;fillColor=#F8FAFC;strokeColor=#475569;fontColor=#0F172A;fontSize=15;" vertex="1" parent="1">
+          <mxGeometry x="640" y="505" width="250" height="86" as="geometry"/>
+        </mxCell>
+        <mxCell id="cliente-pessoa" style="exitX=0.5;exitY=0;entryX=0.25;entryY=1;endArrow=block;endFill=0;endSize=12;strokeColor=#475569;" edge="1" source="cliente" target="pessoa" parent="1"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="392.5" y="195"/></Array></mxGeometry></mxCell>
+        <mxCell id="funcionario-pessoa" style="exitX=0.5;exitY=0;entryX=0.75;entryY=1;endArrow=block;endFill=0;endSize=12;strokeColor=#475569;" edge="1" source="funcionario" target="pessoa" parent="1"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="527.5" y="195"/></Array></mxGeometry></mxCell>
+        <mxCell id="cartao-pagamento" style="exitX=0.5;exitY=0;entryX=0.2;entryY=1;endArrow=block;endFill=0;endSize=12;strokeColor=#475569;" edge="1" source="cartao" target="pagamento" parent="1"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="343" y="460"/></Array></mxGeometry></mxCell>
+        <mxCell id="boleto-pagamento" style="exitX=0.5;exitY=0;entryX=0.5;entryY=1;endArrow=block;endFill=0;endSize=12;strokeColor=#475569;" edge="1" source="boleto" target="pagamento" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="pix-pagamento" style="exitX=0.5;exitY=0;entryX=0.8;entryY=1;endArrow=block;endFill=0;endSize=12;strokeColor=#475569;" edge="1" source="pix" target="pagamento" parent="1"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="577" y="460"/></Array></mxGeometry></mxCell>
+        <mxCell id="legenda" value="Triângulo vazado: generalização da classe concreta para a classe abstrata." style="text;align=left;fontSize=13;fontColor=#475569;" vertex="1" parent="1">
+          <mxGeometry x="30" y="607" width="860" height="30" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
