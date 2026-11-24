@@ -1,5 +1,7 @@
 package com.vex.ecommerce.modelo;
 
+import com.vex.ecommerce.modelo.pagamento.FormaPagamento;
+
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
@@ -13,6 +15,7 @@ public class Pedido {
     private Cliente cliente;
     private LocalDateTime data;
     private final List<ItemPedido> itens = new ArrayList<>();
+    private FormaPagamento formaPagamento;
 
     public Pedido(String numero, Cliente cliente) {
         setNumero(numero);
@@ -36,6 +39,7 @@ public class Pedido {
 
     // Métodos de negócio
     public void adicionarItem(Produto produto, int quantidade) {
+        exigirPedidoEmAberto();
         ItemPedido item = new ItemPedido(produto, quantidade);
         if (!produto.temEstoqueDisponivel(quantidade)) {
             throw new IllegalStateException("Produto indisponível para a quantidade solicitada: "
@@ -43,6 +47,33 @@ public class Pedido {
         }
         produto.baixarEstoque(quantidade);
         itens.add(item);
+    }
+
+    public boolean pagarCom(FormaPagamento pagamento) {
+        exigirPedidoEmAberto();
+        if (itens.isEmpty()) {
+            throw new IllegalStateException("Pedido sem itens não pode ser pago");
+        }
+        if (pagamento == null) {
+            throw new IllegalArgumentException("Forma de pagamento é obrigatória");
+        }
+        if (pagamento.getDataDoPagamento() != null) {
+            throw new IllegalStateException("Esta forma de pagamento já foi efetivada");
+        }
+        if (pagamento.getValor().compareTo(calcularValorTotal()) != 0) {
+            throw new IllegalArgumentException("O valor do pagamento deve ser igual ao total do pedido");
+        }
+        if (!pagamento.processar()) {
+            return false;
+        }
+        formaPagamento = pagamento;
+        return true;
+    }
+
+    private void exigirPedidoEmAberto() {
+        if (formaPagamento != null) {
+            throw new IllegalStateException("Pedido já foi pago");
+        }
     }
 
     public BigDecimal calcularValorTotal() {
@@ -68,6 +99,10 @@ public class Pedido {
 
     public List<ItemPedido> getItens() {
         return Collections.unmodifiableList(itens);
+    }
+
+    public FormaPagamento getFormaPagamento() {
+        return formaPagamento;
     }
 
     @Override
