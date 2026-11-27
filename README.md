@@ -296,6 +296,15 @@ para reproduzir a execução e conferir a cobertura por classe.
 
 ---
 
+## Decisões da Aula 11
+
+Os testes de integração verificam aprovação, recusa com nova tentativa,
+bloqueio de pedido vazio e compensação do boleto. A suíte completa executa
+61 testes e cobre 93,9% das linhas do domínio. Confira a comparação com a
+Aula 10 no [relatório de cobertura](docs/a11-relatorio-de-cobertura.md).
+
+---
+
 ## Licença MIT
 
 Projeto **acadêmico**, desenvolvido para fins educacionais na **Faculdade de Tecnologia SENAI "Antonio Adolpho Lobbe"**.
@@ -304,4 +313,4 @@ Projeto **acadêmico**, desenvolvido para fins educacionais na **Faculdade de Te
 
 ## Status do Projeto
 
-**Em desenvolvimento — Aula 10**
+**Em desenvolvimento — Aula 11**
