@@ -287,6 +287,15 @@ exibidas no console e os cenários que servirão de base aos testes da Aula 10.
 
 ---
 
+## Decisões da Aula 10
+
+O domínio e o cadastro passam a ter testes unitários em JUnit 5, incluindo
+os cenários do mapa de exceções. A suíte registra 57 testes e 89,3% de
+cobertura de linhas no domínio. Consulte o [plano de testes](docs/a10-plano-de-testes.md)
+para reproduzir a execução e conferir a cobertura por classe.
+
+---
+
 ## Licença MIT
 
 Projeto **acadêmico**, desenvolvido para fins educacionais na **Faculdade de Tecnologia SENAI "Antonio Adolpho Lobbe"**.
@@ -295,4 +304,4 @@ Projeto **acadêmico**, desenvolvido para fins educacionais na **Faculdade de Te
 
 ## Status do Projeto
 
-**Em desenvolvimento — Aula 09**
+**Em desenvolvimento — Aula 10**
