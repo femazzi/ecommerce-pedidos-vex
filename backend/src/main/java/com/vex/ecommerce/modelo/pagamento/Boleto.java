@@ -7,6 +7,7 @@ public class Boleto extends FormaPagamento {
 
     private String codigoDeBarras;
     private LocalDate dataDeVencimento;
+    private boolean compensado;
 
     public Boleto(BigDecimal valor, String codigoDeBarras, LocalDate dataDeVencimento) {
         super(valor);
@@ -42,11 +43,18 @@ public class Boleto extends FormaPagamento {
 
     @Override
     public boolean processar() {
-        if (dataDeVencimento.isBefore(LocalDate.now())) {
+        if (getComprovante() != null) {
+            return true;
+        }
+        if (!compensado || dataDeVencimento.isBefore(LocalDate.now())) {
             return false;
         }
         registrarPagamento();
         return true;
+    }
+
+    public void compensar() {
+        this.compensado = true;
     }
 
     @Override

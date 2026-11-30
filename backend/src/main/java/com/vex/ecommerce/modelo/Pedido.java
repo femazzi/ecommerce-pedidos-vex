@@ -1,5 +1,10 @@
 package com.vex.ecommerce.modelo;
 
+import com.vex.ecommerce.excecao.EstoqueInsuficienteException;
+import com.vex.ecommerce.excecao.PagamentoRecusadoException;
+import com.vex.ecommerce.excecao.PedidoInvalidoException;
+import com.vex.ecommerce.modelo.pagamento.ProcessadorPagamento;
+
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
@@ -12,13 +17,13 @@ public class Pedido {
     private String numero;
     private Cliente cliente;
     private LocalDateTime data;
-    private List<ItemPedido> itens;
+    private final List<ItemPedido> itens = new ArrayList<>();
+    private ProcessadorPagamento formaPagamento;
 
     public Pedido(String numero, Cliente cliente) {
         setNumero(numero);
         setCliente(cliente);
         this.data = LocalDateTime.now();
-        this.itens = new ArrayList<>();
     }
 
     private void setNumero(String numero) {
@@ -36,12 +41,46 @@ public class Pedido {
     }
 
     // Métodos de negócio
-    public void adicionarItem(ItemPedido item) {
-        if (item == null) {
-            throw new IllegalArgumentException("Item do pedido é obrigatório");
+    public void adicionarItem(Produto produto, int quantidade)
+            throws EstoqueInsuficienteException, PedidoInvalidoException {
+        exigirPedidoEmAberto();
+        ItemPedido item = new ItemPedido(produto, quantidade);
+        produto.baixarEstoque(quantidade);
+        itens.add(item);
+    }
+
+    public void adicionarItem(Produto produto) throws EstoqueInsuficienteException, PedidoInvalidoException {
+        adicionarItem(produto, 1);
+    }
+
+    public boolean pagarCom(ProcessadorPagamento pagamento)
+            throws PedidoInvalidoException, PagamentoRecusadoException {
+        return pagar(pagamento);
+    }
+
+    public boolean pagar(ProcessadorPagamento pagamento) throws PedidoInvalidoException, PagamentoRecusadoException {
+        exigirPedidoEmAberto();
+        if (itens.isEmpty()) {
+            throw new PedidoInvalidoException(numero, "Adicione ao menos um item antes de pagar.");
         }
-        item.getProduto().baixarEstoque(item.getQuantidade());
-        this.itens.add(item);
+        if (pagamento == null) {
+            throw new IllegalArgumentException("Escolha uma forma de pagamento antes de continuar.");
+        }
+        if (pagamento.getComprovante() != null) {
+            throw new PedidoInvalidoException(numero, "Escolha uma nova forma de pagamento; a anterior já foi efetivada.");
+        }
+        BigDecimal total = calcularValorTotal();
+        if (!pagamento.processar(total)) {
+            throw new PagamentoRecusadoException(numero, pagamento.getDescricao(), total);
+        }
+        formaPagamento = pagamento;
+        return true;
+    }
+
+    private void exigirPedidoEmAberto() throws PedidoInvalidoException {
+        if (formaPagamento != null) {
+            throw new PedidoInvalidoException(numero, "Este pedido já foi pago. Consulte o comprovante ou abra outro pedido.");
+        }
     }
 
     public BigDecimal calcularValorTotal() {
@@ -67,6 +106,14 @@ public class Pedido {
 
     public List<ItemPedido> getItens() {
         return Collections.unmodifiableList(itens);
+    }
+
+    public ProcessadorPagamento getFormaPagamento() {
+        return formaPagamento;
+    }
+
+    public SituacaoPedido getSituacao() {
+        return formaPagamento == null ? SituacaoPedido.ABERTO : SituacaoPedido.PAGO;
     }
 
     @Override

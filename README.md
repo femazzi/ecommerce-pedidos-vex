@@ -229,6 +229,8 @@ As branches seguirão o padrão:
 
 ## Decisões das Aulas 05 e 06
 
+O [registro de herança da Aula 06](docs/a06-registro-de-heranca.md) detalha as regras de pagamento, a decisão de composição e o diagrama editável.
+
 O domínio passou a aplicar encapsulamento com validações nos setters,
 construtores e métodos que alteram estado. O código do produto, documentos,
 números de pedido e dados internos dos itens não podem ser alterados
@@ -260,6 +262,49 @@ métodos de negócio e exposta como coleção somente leitura.
 
 ---
 
+## Decisões da Aula 07
+
+O pedido cria seus próprios itens e preserva o preço praticado em cada inclusão.
+Adições do mesmo produto geram linhas separadas, permitindo registrar preços diferentes.
+O pagamento é opcional durante a montagem e só fica vinculado após aprovação.
+Consulte o [modelo de domínio](docs/a07-modelo-de-dominio.md) para ver o diagrama e reproduzir os cenários de integridade.
+
+---
+
+## Decisões da Aula 08
+
+O pedido usa o contrato `ProcessadorPagamento`. O boleto fica pendente até a
+compensação e o vale-compras demonstra a extensão do módulo sem mudar o domínio existente.
+O [registro funcional](docs/a08-testes-funcionais.md) descreve os cenários e a prova de extensão.
+
+---
+
+## Decisões da Aula 09
+
+Cadastro, estoque e pagamento distinguem entradas inválidas de falhas de negócio recuperáveis.
+O [mapa de exceções](docs/a09-mapa-de-excecoes.md) registra os tipos, as orientações
+exibidas no console e os cenários que servirão de base aos testes da Aula 10.
+
+---
+
+## Decisões da Aula 10
+
+O domínio e o cadastro passam a ter testes unitários em JUnit 5, incluindo
+os cenários do mapa de exceções. A suíte registra 57 testes e 89,3% de
+cobertura de linhas no domínio. Consulte o [plano de testes](docs/a10-plano-de-testes.md)
+para reproduzir a execução e conferir a cobertura por classe.
+
+---
+
+## Decisões da Aula 11
+
+Os testes de integração verificam aprovação, recusa com nova tentativa,
+bloqueio de pedido vazio e compensação do boleto. A suíte completa executa
+61 testes e cobre 93,9% das linhas do domínio. Confira a comparação com a
+Aula 10 no [relatório de cobertura](docs/a11-relatorio-de-cobertura.md).
+
+---
+
 ## Licença MIT
 
 Projeto **acadêmico**, desenvolvido para fins educacionais na **Faculdade de Tecnologia SENAI "Antonio Adolpho Lobbe"**.
@@ -268,4 +313,4 @@ Projeto **acadêmico**, desenvolvido para fins educacionais na **Faculdade de Te
 
 ## Status do Projeto
 
-**Em desenvolvimento — Aula 06**
+**Em desenvolvimento — Aula 11**

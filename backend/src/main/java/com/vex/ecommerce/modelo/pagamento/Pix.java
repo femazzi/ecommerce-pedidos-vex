@@ -4,22 +4,31 @@ import java.math.BigDecimal;
 
 public class Pix extends FormaPagamento {
 
-    private String chave;
+    private final String chave;
+    private final TipoChavePix tipoDaChave;
 
-    public Pix(BigDecimal valor, String chave) {
+    public Pix(BigDecimal valor, String chave, TipoChavePix tipoDaChave) {
         super(valor);
-        setChave(chave);
+        if (tipoDaChave == null) {
+            throw new IllegalArgumentException("Tipo da chave Pix é obrigatório");
+        }
+        if (chave == null || chave.isBlank()) {
+            throw new IllegalArgumentException("Chave Pix é obrigatória");
+        }
+        String chaveNormalizada = chave.strip();
+        if (!tipoDaChave.aceita(chaveNormalizada)) {
+            throw new IllegalArgumentException("Formato de chave Pix incompatível com o tipo " + tipoDaChave);
+        }
+        this.chave = chaveNormalizada;
+        this.tipoDaChave = tipoDaChave;
     }
 
     public String getChave() {
         return chave;
     }
 
-    private void setChave(String chave) {
-        if (chave == null || chave.isBlank()) {
-            throw new IllegalArgumentException("Chave Pix é obrigatória");
-        }
-        this.chave = chave.trim();
+    public TipoChavePix getTipoDaChave() {
+        return tipoDaChave;
     }
 
     @Override

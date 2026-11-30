@@ -2,6 +2,8 @@
 
 package com.vex.ecommerce.modelo;
 
+import com.vex.ecommerce.excecao.EstoqueInsuficienteException;
+
 import java.math.BigDecimal;
 
 public class Produto {
@@ -39,17 +41,15 @@ public class Produto {
         return ativo && quantidadeEmEstoque >= quantidadeDesejada;
     }
 
-    public void baixarEstoque(int quantidade) {
+    public void baixarEstoque(int quantidade) throws EstoqueInsuficienteException {
         if (quantidade <= 0) {
             throw new IllegalArgumentException("Quantidade deve ser positiva: " + quantidade);
         }
         if (!ativo) {
-            throw new IllegalStateException("Não é possível baixar estoque de produto inativo");
+            throw new IllegalStateException("Produto inativo. Escolha outro produto.");
         }
         if (quantidade > quantidadeEmEstoque) {
-            throw new IllegalArgumentException(
-                    "Estoque insuficiente. Disponível: " + quantidadeEmEstoque
-                            + ", solicitado: " + quantidade);
+            throw new EstoqueInsuficienteException(codigo, quantidade, quantidadeEmEstoque);
         }
         this.quantidadeEmEstoque -= quantidade;
     }
@@ -86,8 +86,8 @@ public class Produto {
         if (preco == null) {
             throw new IllegalArgumentException("Preço é obrigatório");
         }
-        if (preco.compareTo(BigDecimal.ZERO) < 0) {
-            throw new IllegalArgumentException("Preço não pode ser negativo: " + preco);
+        if (preco.signum() <= 0) {
+            throw new IllegalArgumentException("O preço deve ser maior que zero. Informe um valor positivo.");
         }
         this.preco = preco;
     }
