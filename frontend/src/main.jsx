@@ -1,11 +1,12 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
+import { RouterProvider } from 'react-router-dom';
 import 'bootstrap/dist/css/bootstrap.min.css';
+import './styles.css';
+import { roteador } from './roteador.jsx';
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
-    <main className="container py-5">
-      <h1>Vex | Gestão de pedidos</h1>
-    </main>
+    <RouterProvider router={roteador} />
   </StrictMode>,
 );
