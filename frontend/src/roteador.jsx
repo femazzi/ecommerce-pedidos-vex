@@ -1,5 +1,7 @@
 import { createBrowserRouter, Link } from 'react-router-dom';
 import { Layout } from './Layout.jsx';
+import { Listagem, colunasClientes, colunasPedidos, colunasProdutos } from './Listagem.jsx';
+import { api } from './servicos/apiSimulada.js';
 
 function VisaoGeral() {
   return (
@@ -11,11 +13,12 @@ function VisaoGeral() {
   );
 }
 
-function Secao({ titulo, mensagem }) {
+function FalhaAoCarregar() {
   return (
     <section>
-      <h1>{titulo}</h1>
-      <p className="painel mensagem">{mensagem}</p>
+      <h1>Não foi possível carregar os dados</h1>
+      <p>Tente novamente recarregando a página.</p>
+      <button className="btn btn-vex" onClick={() => window.location.reload()}>Tentar novamente</button>
     </section>
   );
 }
@@ -34,11 +37,27 @@ export const roteador = createBrowserRouter([
   {
     path: '/',
     element: <Layout />,
+    hydrateFallbackElement: <main className="conteudo" role="status">Carregando…</main>,
     children: [
       { index: true, element: <VisaoGeral /> },
-      { path: 'produtos', element: <Secao titulo="Produtos" mensagem="Nenhum produto cadastrado." /> },
-      { path: 'clientes', element: <Secao titulo="Clientes" mensagem="Nenhum cliente cadastrado." /> },
-      { path: 'pedidos', element: <Secao titulo="Pedidos" mensagem="Nenhum pedido registrado." /> },
+      {
+        path: 'produtos',
+        loader: api.listarProdutos,
+        errorElement: <FalhaAoCarregar />,
+        element: <Listagem titulo="Produtos" mensagem="Nenhum produto cadastrado." colunas={colunasProdutos} />,
+      },
+      {
+        path: 'clientes',
+        loader: api.listarClientes,
+        errorElement: <FalhaAoCarregar />,
+        element: <Listagem titulo="Clientes" mensagem="Nenhum cliente cadastrado." colunas={colunasClientes} />,
+      },
+      {
+        path: 'pedidos',
+        loader: api.listarPedidos,
+        errorElement: <FalhaAoCarregar />,
+        element: <Listagem titulo="Pedidos" mensagem="Nenhum pedido registrado." colunas={colunasPedidos} />,
+      },
       { path: '*', element: <NaoEncontrada /> },
     ],
   },

@@ -13,7 +13,7 @@ body {
   font-family: "Segoe UI", system-ui, sans-serif;
 }
 
-a:focus-visible, button:focus-visible, main:focus-visible {
+a:focus-visible, button:focus-visible, main:focus-visible, .painel:focus-visible {
   outline: 3px solid #178d77;
   outline-offset: 3px;
 }
@@ -126,6 +126,22 @@ a:focus-visible, button:focus-visible, main:focus-visible {
 }
 
 .mensagem { padding: 1.25rem; }
+
+.tabela { --bs-table-color: var(--vex-tinta); margin: 0; }
+.tabela th, .tabela td { padding: .9rem 1rem; vertical-align: middle; }
+.tabela th { background: #edf3f2; white-space: nowrap; }
+.tabela tbody tr:last-child td { border-bottom: 0; }
+.tabela tbody td:first-child { font-weight: 650; }
+
+.situacao {
+  padding: .23rem .55rem;
+  border-radius: .35rem;
+  color: #69511a;
+  background: #f9efcf;
+  white-space: nowrap;
+}
+
+.situacao-pago { color: var(--vex-verde); background: #ddf1e7; }
 
 @media (min-width: 840px) {
   .estrutura { display: grid; grid-template-columns: 14.5rem minmax(0, 1fr); }
