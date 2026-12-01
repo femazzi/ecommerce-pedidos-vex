@@ -1,0 +1,192 @@
+:root {
+  --vex-tinta: #25212a;
+  --vex-suave: #605a65;
+  --vex-fundo: #f7f5f0;
+  --vex-papel: #fffdf9;
+  --vex-linha: #ddd7d0;
+  --vex-ambar: #ffc477;
+  --vex-acao: #6e3d25;
+  --vex-foco: #92502d;
+}
+
+body {
+  min-width: 280px;
+  color: var(--vex-tinta);
+  background: var(--vex-fundo);
+  font-family: "Segoe UI", system-ui, sans-serif;
+}
+
+::selection { color: var(--vex-tinta); background: var(--vex-ambar); }
+
+a:focus-visible, button:focus-visible, main:focus-visible, .table-responsive:focus-visible {
+  outline: 3px solid var(--vex-foco);
+  outline-offset: 3px;
+}
+
+.atalho {
+  position: fixed;
+  top: 1rem;
+  left: 1rem;
+  z-index: 2;
+  padding: .7rem 1rem;
+  color: var(--vex-tinta);
+  background: var(--vex-ambar);
+  transform: translateY(-200%);
+}
+
+.atalho:focus { transform: none; }
+.estrutura { min-height: 100vh; }
+
+.barra {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  min-height: 4rem;
+  padding: .75rem clamp(.85rem, 3vw, 2rem);
+  color: #fff8ee;
+  background: var(--vex-tinta);
+}
+
+.barra a:focus-visible { outline-color: var(--vex-ambar); }
+
+.marca {
+  display: inline-flex;
+  gap: .5rem;
+  align-items: center;
+  color: #fff8ee;
+  line-height: 1;
+  text-decoration: none;
+}
+
+.marca:hover { color: #fff8ee; }
+.marca strong { font-size: 1.55rem; font-weight: 800; letter-spacing: .065em; }
+
+.marca-simbolo {
+  position: relative;
+  display: inline-block;
+  flex: 0 0 2rem;
+  width: 2rem;
+  height: 1.75rem;
+}
+
+.marca-simbolo::before, .marca-simbolo::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+}
+
+.marca-simbolo::before {
+  background: var(--vex-ambar);
+  clip-path: polygon(0 2%, 26% 2%, 51% 55%, 77% 2%, 100% 2%, 55% 96%, 43% 96%);
+}
+
+.marca-simbolo::after {
+  background: #d88452;
+  clip-path: polygon(0 2%, 26% 2%, 51% 55%, 43% 96%);
+}
+
+.marca-contexto { border-left: 1px solid #68616f; padding-left: 1rem; color: #ddd5e0; font-size: .86rem; }
+.modo-demonstracao { margin-left: auto; color: #f2dfce; font-size: .81rem; white-space: nowrap; }
+.modo-demonstracao i { margin-right: .2rem; }
+
+.lateral { background: var(--vex-papel); border-bottom: 1px solid var(--vex-linha); padding: 0 .75rem; }
+.menu { display: flex; flex-wrap: wrap; gap: .25rem; padding: .5rem 0; }
+
+.menu a {
+  display: flex;
+  align-items: center;
+  gap: .55rem;
+  padding: .62rem .7rem;
+  border-radius: .35rem;
+  color: var(--vex-suave);
+  font-size: .9rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.menu a:hover { color: var(--vex-tinta); background: #f4ece3; }
+.menu a.active { color: #5b311d; background: #f2e3d2; }
+.menu a.active i { color: var(--vex-acao); }
+
+.conteudo {
+  width: 100%;
+  min-width: 0;
+  max-width: 84rem;
+  padding: clamp(1rem, 4vw, 3rem);
+}
+
+.conteudo h1 { margin: 0; font-size: 2rem; font-weight: 750; letter-spacing: -.035em; }
+.conteudo h2 { margin: 0; font-size: 1.16rem; font-weight: 720; letter-spacing: -.015em; }
+.conteudo p { color: var(--vex-suave); }
+.conteudo h1 + p { margin-top: .65rem; }
+.cabecalho-pagina { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .8rem; margin-bottom: 1.5rem; }
+.cabecalho-pagina > span { color: var(--vex-suave); font-size: .88rem; }
+
+.btn-vex {
+  --bs-btn-color: #fff8ee;
+  --bs-btn-bg: var(--vex-tinta);
+  --bs-btn-border-color: var(--vex-tinta);
+  --bs-btn-hover-color: #fff8ee;
+  --bs-btn-hover-bg: #4c3430;
+  --bs-btn-hover-border-color: #4c3430;
+  --bs-btn-active-color: #fff8ee;
+  --bs-btn-active-bg: #4c3430;
+  --bs-btn-active-border-color: #4c3430;
+  --bs-btn-focus-shadow-rgb: 146, 80, 45;
+  padding: .55rem .8rem;
+  font-weight: 650;
+}
+
+.btn-vex i, .link-painel i { margin-left: .35rem; }
+.painel { min-width: 0; border: 1px solid var(--vex-linha); border-radius: .75rem; background: var(--vex-papel); }
+.visao-geral { display: grid; gap: 1rem; align-items: start; }
+.painel-cabecalho { display: flex; align-items: center; justify-content: space-between; gap: .75rem; padding: 1rem 1.15rem; }
+.mensagem { padding: 1rem 1.15rem; margin: 0; }
+
+.table-responsive { position: relative; overflow-y: hidden; border-radius: inherit; }
+.tabela { --bs-table-color: var(--vex-tinta); --bs-table-bg: transparent; --bs-table-border-color: var(--vex-linha); margin: 0; }
+.tabela th, .tabela td { padding: .85rem .95rem; vertical-align: middle; }
+.tabela :is(th, td):first-child { padding-left: 1.15rem; }
+.tabela th { color: var(--vex-suave); background: #f0ede8; font-size: .78rem; font-weight: 700; white-space: nowrap; }
+.tabela tbody tr:last-child td { border-bottom: 0; }
+.tabela tbody td:first-child { font-weight: 650; }
+.tabela tbody { font-size: .88rem; font-variant-numeric: tabular-nums; }
+
+.situacao { display: inline-block; padding: .22rem .53rem; border-radius: .3rem; color: #69400e; background: #fae7c6; font-size: .78rem; font-weight: 650; white-space: nowrap; }
+.situacao-pago { color: #28543b; background: #e3eee1; }
+.painel-catalogo img { display: block; width: 100%; height: auto; max-height: 14rem; object-fit: cover; border-radius: .7rem .7rem 0 0; }
+.catalogo-conteudo { padding: 1rem 1.15rem; }
+.catalogo-conteudo p, .linha-clientes p { margin: .28rem 0 .7rem; font-size: .9rem; }
+.link-painel { color: var(--vex-acao); font-weight: 650; font-size: .86rem; text-underline-offset: .2em; }
+.link-painel:hover { color: var(--vex-tinta); }
+
+.linha-clientes { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: .75rem; padding: .95rem 0; border-top: 1px solid var(--vex-linha); }
+.linha-clientes p { margin-bottom: 0; }
+.simbolo-clientes { display: grid; place-items: center; width: 2.35rem; height: 2.35rem; color: var(--vex-acao); background: #f2e3d2; border-radius: .4rem; }
+
+@media (min-width: 760px) {
+  .conteudo h1 { font-size: 2.6rem; }
+  .visao-geral { grid-template: "pedidos catalogo" auto "clientes catalogo" auto / minmax(0, 1.85fr) minmax(0, 1fr); align-items: start; }
+  .painel-pedidos { grid-area: pedidos; }
+  .painel-catalogo { grid-area: catalogo; }
+  .linha-clientes { grid-area: clientes; }
+}
+
+@media (min-width: 980px) {
+  .estrutura { display: grid; grid-template: "barra barra" auto "lateral conteudo" 1fr / 12.5rem minmax(0, 1fr); }
+  .barra { grid-area: barra; }
+  .lateral { grid-area: lateral; padding: 0 1rem; border-bottom: 0; border-right: 1px solid var(--vex-linha); }
+  .conteudo { grid-area: conteudo; }
+  .menu { flex-direction: column; padding-top: 1.2rem; }
+}
+
+@media (max-width: 460px) {
+  .marca-contexto { display: none; }
+  .menu a { gap: .26rem; padding-inline: .43rem; font-size: .82rem; }
+  .conteudo h1 { font-size: 1.85rem; }
+  .cabecalho-pagina { margin-bottom: 1rem; }
+  .tabela td, .tabela th { padding-inline: .65rem; }
+  .tabela :is(th, td):first-child { padding-left: .75rem; }
+  .linha-clientes { grid-template-columns: auto 1fr; }
+  .linha-clientes > a { grid-column: 2; }
+}
