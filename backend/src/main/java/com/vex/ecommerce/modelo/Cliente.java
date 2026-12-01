@@ -1,23 +1,51 @@
 package com.vex.ecommerce.modelo;
 
+import jakarta.persistence.AttributeConverter;
+import jakarta.persistence.AttributeOverride;
+import jakarta.persistence.Column;
+import jakarta.persistence.Convert;
+import jakarta.persistence.Converter;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
+
 import java.util.regex.Pattern;
 
 // Representa os dados de quem realiza uma compra no e-commerce.
+@Entity
+@Table(name = "clientes")
+@AttributeOverride(name = "documento", column = @Column(name = "cpf", nullable = false, unique = true, length = 11))
+@Convert(attributeName = "documento", converter = Cliente.CpfPersistido.class)
 public class Cliente extends Pessoa {
 
     private static final Pattern FORMATO_EMAIL = Pattern.compile("[^\\s@]+@[^\\s@.]+(?:\\.[^\\s@.]+)+");
     private static final Pattern FORMATO_CPF =
             Pattern.compile("[0-9]{11}|[0-9]{3}\\.[0-9]{3}\\.[0-9]{3}-[0-9]{2}");
 
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+    @Column(nullable = false)
     private String email;
+    @Column(nullable = false)
     private String telefone;
+    @Column(nullable = false)
     private String endereco;
+
+    protected Cliente() {
+    }
 
     public Cliente(String nome, String cpf, String email, String telefone, String endereco) {
         super(nome, validarCpf(cpf));
         setEmail(email);
         setTelefone(telefone);
         setEndereco(endereco);
+    }
+
+    public Long getId() {
+        return id;
     }
 
     // Método de negócio exigido pelo roteiro
@@ -37,6 +65,19 @@ public class Cliente extends Pessoa {
 
     public static String normalizarCpf(String cpf) {
         return validarCpf(cpf).replace(".", "").replace("-", "");
+    }
+
+    @Converter
+    public static class CpfPersistido implements AttributeConverter<String, String> {
+        @Override
+        public String convertToDatabaseColumn(String cpf) {
+            return normalizarCpf(cpf);
+        }
+
+        @Override
+        public String convertToEntityAttribute(String cpf) {
+            return cpf;
+        }
     }
 
     private static String validarCpf(String cpf) {

@@ -3,17 +3,37 @@
 package com.vex.ecommerce.modelo;
 
 import com.vex.ecommerce.excecao.EstoqueInsuficienteException;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
 
 import java.math.BigDecimal;
 
+@Entity
+@Table(name = "produtos")
 public class Produto {
 
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+    @Column(nullable = false, unique = true, updatable = false)
     private String codigo;
+    @Column(nullable = false)
     private String nome;
+    @Column(nullable = false)
     private String descricao;
+    @Column(nullable = false, columnDefinition = "numeric")
     private BigDecimal preco;
+    @Column(name = "estoque", nullable = false)
     private int quantidadeEmEstoque;
+    @Column(nullable = false)
     private boolean ativo;
+
+    protected Produto() {
+    }
 
     // Construtor
     public Produto(String codigo, String nome, BigDecimal preco, int quantidadeEmEstoque) {
@@ -42,6 +62,11 @@ public class Produto {
     }
 
     public void baixarEstoque(int quantidade) throws EstoqueInsuficienteException {
+        exigirEstoqueDisponivel(quantidade);
+        this.quantidadeEmEstoque -= quantidade;
+    }
+
+    void exigirEstoqueDisponivel(int quantidade) throws EstoqueInsuficienteException {
         if (quantidade <= 0) {
             throw new IllegalArgumentException("Quantidade deve ser positiva: " + quantidade);
         }
@@ -51,10 +76,13 @@ public class Produto {
         if (quantidade > quantidadeEmEstoque) {
             throw new EstoqueInsuficienteException(codigo, quantidade, quantidadeEmEstoque);
         }
-        this.quantidadeEmEstoque -= quantidade;
     }
 
     // Getters e Setters (sem setter para o atributo 'codigo')
+    public Long getId() {
+        return id;
+    }
+
     public String getCodigo() {
         return codigo;
     }

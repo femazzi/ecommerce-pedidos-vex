@@ -1,5 +1,8 @@
 # CRUD e transações na Aula 13
 
+Registro histórico da Aula 13. O back-end atual usa os serviços e
+repositórios descritos na [migração para Spring Boot](a14-migracao-spring.md).
+
 ## Políticas de exclusão
 
 | Entidade ou relação | Política | Motivo |
