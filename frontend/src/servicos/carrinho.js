@@ -11,6 +11,7 @@ export function resumirCarrinho(dados) {
     itens,
     quantidade: itens.reduce((soma, item) => soma + item.quantidade, 0),
     total,
+    revisao: JSON.stringify(itens.map(item => [item.produtoId, item.quantidade, item.produto?.preco])),
     apto: itens.length > 0 && itens.every(item => item.disponivel) && Number.isSafeInteger(total),
   };
 }

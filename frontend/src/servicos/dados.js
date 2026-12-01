@@ -20,13 +20,20 @@ function digitoCpf(digitos, tamanho) {
   return (soma * 10 % 11) % 10;
 }
 
+export function normalizarCep(valor) {
+  const cep = String(valor ?? '').trim();
+  if (!/^\d{5}-?\d{3}$/.test(cep)) throw new ErroDados('Informe um CEP de oito dígitos.');
+  return cep.replace('-', '');
+}
+
+export const formatarCep = cep => cep.slice(0, 5) + '-' + cep.slice(5);
+
 export function validarCliente(entrada, cpfAtual) {
   const nome = String(entrada.nome ?? '').trim();
   const email = String(entrada.email ?? '').trim().toLowerCase();
   const endereco = String(entrada.endereco ?? '').trim();
   const cpfInformado = String(cpfAtual ?? entrada.cpf ?? '').trim();
   const telefoneInformado = String(entrada.telefone ?? '').trim();
-  const cepInformado = String(entrada.cep ?? '').trim();
   const cpf = cpfInformado.replace(/\D/g, '');
   const telefone = telefoneInformado.replace(/\D/g, '');
   if (!nome || !endereco) throw new ErroDados('Informe o nome e o endereço com número.');
@@ -35,9 +42,9 @@ export function validarCliente(entrada, cpfAtual) {
     throw new ErroDados('Informe um CPF válido de 11 dígitos.');
   }
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new ErroDados('Informe um e-mail válido.');
-  if (!/^\d{5}-?\d{3}$/.test(cepInformado)) throw new ErroDados('Informe um CEP de oito dígitos.');
+  const cep = normalizarCep(entrada.cep);
   if (!/^[\d() .-]+$/.test(telefoneInformado) || !/^\d{10,11}$/.test(telefone)) {
     throw new ErroDados('Informe um telefone com DDD e 10 ou 11 dígitos.');
   }
-  return { nome, cpf, email, telefone, endereco, cep: cepInformado.replace('-', '') };
+  return { nome, cpf, email, telefone, endereco, cep };
 }

@@ -1,9 +1,10 @@
 import { createBrowserRouter, data, isRouteErrorResponse, Link, redirect, useRouteError } from 'react-router-dom';
 import { Catalogo, DetalheProduto } from './Catalogo.jsx';
 import { Carrinho } from './Carrinho.jsx';
+import { Checkout } from './Checkout.jsx';
 import { Clientes, FormCliente } from './Clientes.jsx';
 import { Layout } from './Layout.jsx';
-import { Listagem, colunasPedidos } from './Listagem.jsx';
+import { DetalhePedido, Pedidos } from './Pedidos.jsx';
 import { ExcluirProduto, FormProduto, Produtos } from './Produtos.jsx';
 import { VisaoGeral } from './VisaoGeral.jsx';
 import { api } from './servicos/apiSimulada.js';
@@ -19,6 +20,7 @@ function carregarPorId(buscar) {
 
 const carregarProduto = carregarPorId(api.buscarProduto);
 const carregarCliente = carregarPorId(api.buscarCliente);
+const carregarPedido = carregarPorId(api.buscarPedido);
 
 function acaoFormulario(salvar, destino) {
   return async ({ request, params }) => {
@@ -49,6 +51,16 @@ const acaoCarrinho = acaoFormulario(async ({ acao, produtoId, quantidade }) => {
   throw new ErroDados('Operação de carrinho inválida.');
 });
 
+async function carregarCheckout() {
+  const [carrinho, clientes] = await Promise.all([api.lerCarrinho(), api.listarClientes()]);
+  return { carrinho, clientes };
+}
+
+const atualizarPedido = acaoFormulario(async ({ situacao }, id) => {
+  await api.atualizarSituacaoPedido(id, situacao);
+  return { mensagem: 'Situação atualizada.' };
+});
+
 async function carregarResumo() {
   const [produtos, clientes, pedidos] = await Promise.all([
     api.listarProdutos(), api.listarClientes(), api.listarPedidos(),
@@ -57,7 +69,7 @@ async function carregarResumo() {
     produtos: produtos.length,
     clientes: clientes.length,
     semEstoque: produtos.filter(produto => produto.estoque === 0).length,
-    pedidosAbertos: pedidos.filter(pedido => pedido.situacao === 'ABERTO').length,
+    pedidosPendentes: pedidos.filter(pedido => pedido.situacao === 'PENDENTE').length,
     pedidos: pedidos.slice(0, 4),
   };
 }
@@ -103,12 +115,9 @@ export const roteador = createBrowserRouter([
       { path: 'clientes/novo', action: acaoFormulario(api.salvarCliente, '/clientes'), element: <FormCliente /> },
       { path: 'clientes/:id/editar', loader: carregarCliente, action: acaoFormulario(api.salvarCliente, '/clientes'), errorElement: <FalhaAoCarregar />, element: <FormCliente /> },
       { path: 'carrinho', loader: api.lerCarrinho, action: acaoCarrinho, errorElement: <FalhaAoCarregar />, element: <Carrinho /> },
-      {
-        path: 'pedidos',
-        loader: api.listarPedidos,
-        errorElement: <FalhaAoCarregar />,
-        element: <Listagem titulo="Pedidos" mensagem="Nenhum pedido registrado." colunas={colunasPedidos} />,
-      },
+      { path: 'checkout', loader: carregarCheckout, action: acaoFormulario(api.finalizarCompra, pedido => '/pedidos/' + pedido.id + '?compra=registrada'), errorElement: <FalhaAoCarregar />, element: <Checkout /> },
+      { path: 'pedidos', loader: api.listarPedidos, errorElement: <FalhaAoCarregar />, element: <Pedidos /> },
+      { path: 'pedidos/:id', loader: carregarPedido, action: atualizarPedido, errorElement: <FalhaAoCarregar />, element: <DetalhePedido /> },
       { path: '*', element: <NaoEncontrada /> },
     ],
   },

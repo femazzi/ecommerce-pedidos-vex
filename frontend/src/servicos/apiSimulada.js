@@ -1,5 +1,6 @@
 import { converterPreco, ErroDados, validarCliente } from './dados.js';
 import { definirQuantidade, resumirCarrinho } from './carrinho.js';
+import { mudarSituacao, registrarCompra } from './pedidos.js';
 
 const chaveDados = 'vex-loja-v1';
 
@@ -14,8 +15,21 @@ const iniciais = {
     { id: 2, nome: 'Caio Lima', email: 'caio@example.com', cpf: '11144477735', telefone: '16988880002', cep: '13560002', endereco: 'Rua São Carlos, 85' },
   ],
   pedidos: [
-    { id: 1, numero: 'PED-2026-00001', cliente: 'Ana Costa', total: 18990, situacao: 'PAGO' },
-    { id: 2, numero: 'PED-2026-00002', cliente: 'Caio Lima', total: 7990, situacao: 'ABERTO' },
+    {
+      id: 1, numero: 'PED-2026-00001', cliente: 'Ana Costa', total: 18990, situacao: 'PAGO', pagamento: 'PIX',
+      data: '2026-11-28T18:20:00.000Z', endereco: { linha: 'Rua das Flores, 20', cep: '13560001' },
+      itens: [{ produtoId: 1, nome: 'Teclado mecânico', quantidade: 1, preco: 18990, subtotal: 18990 }],
+      historico: [
+        { situacao: 'PENDENTE', data: '2026-11-28T18:20:00.000Z' },
+        { situacao: 'PAGO', data: '2026-11-28T18:22:00.000Z' },
+      ],
+    },
+    {
+      id: 2, numero: 'PED-2026-00002', cliente: 'Caio Lima', total: 7990, situacao: 'PENDENTE', pagamento: 'BOLETO',
+      data: '2026-11-29T13:05:00.000Z', endereco: { linha: 'Rua São Carlos, 85', cep: '13560002' },
+      itens: [{ produtoId: 2, nome: 'Mouse sem fio', quantidade: 1, preco: 7990, subtotal: 7990 }],
+      historico: [{ situacao: 'PENDENTE', data: '2026-11-29T13:05:00.000Z' }],
+    },
   ],
   carrinho: [],
 };
@@ -28,6 +42,8 @@ export function criarApi(armazenamento) {
     const dados = JSON.parse(salvo);
     dados.clientes = dados.clientes.map(cliente => cliente.cpf
       ? cliente : { ...iniciais.clientes.find(item => item.id === cliente.id), ...cliente });
+    dados.pedidos = dados.pedidos.map(pedido => pedido.historico
+      ? pedido : iniciais.pedidos.find(item => item.id === pedido.id) ?? pedido);
     return dados;
   };
   const salvar = dados => persistencia().setItem(chaveDados, JSON.stringify(dados));
@@ -48,7 +64,8 @@ export function criarApi(armazenamento) {
     async listarProdutos() { return ativos(ler()); },
     async listarClientes() { return ler().clientes; },
     async buscarCliente(id) { return ler().clientes.find(cliente => cliente.id === Number(id)); },
-    async listarPedidos() { return ler().pedidos; },
+    async listarPedidos() { return ler().pedidos.toReversed(); },
+    async buscarPedido(id) { return ler().pedidos.find(pedido => pedido.id === Number(id)); },
     async buscarProduto(id) { return ativos(ler()).find(produto => produto.id === Number(id)); },
     async lerCarrinho() { return resumirCarrinho(ler()); },
 
@@ -64,6 +81,14 @@ export function criarApi(armazenamento) {
       return alterar(dados => {
         dados.carrinho = dados.carrinho.filter(item => item.produtoId !== Number(id));
       });
+    },
+
+    async finalizarCompra(entrada) {
+      return alterar(dados => registrarCompra(dados, entrada, proximoId(dados.pedidos)));
+    },
+
+    async atualizarSituacaoPedido(id, situacao) {
+      return alterar(dados => mudarSituacao(dados, id, situacao));
     },
 
     async salvarProduto(entrada, id) {

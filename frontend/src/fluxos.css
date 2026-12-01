@@ -67,6 +67,29 @@
 .conteudo .aviso-estoque { color: #7b451b; }
 .quantidade { width: 4.7rem; }
 .compra-acoes { margin-top: .5rem; }
+.formulario fieldset { display: grid; gap: .9rem; margin: 0; padding: 0; min-width: 0; }
+.formulario fieldset + fieldset { padding-top: 1rem; border-top: 1px solid var(--vex-linha); }
+.formulario legend { float: none; width: auto; margin-bottom: .55rem; font-size: 1.15rem; font-weight: 700; }
+.conteudo .endereco-entrega, .conteudo .texto-compacto { margin: 0; font-size: .88rem; }
+.resumo-itens { list-style: none; padding: 0; margin: 0; }
+.resumo-itens li { display: flex; align-items: baseline; justify-content: space-between; gap: .75rem; padding: .65rem 0; border-bottom: 1px solid var(--vex-linha); }
+.resumo-itens li strong { white-space: nowrap; font-size: .9rem; }
+.resumo-itens small { display: block; color: var(--vex-suave); }
+.filtro-pedidos { display: flex; flex-wrap: wrap; gap: .7rem; align-items: end; padding: .85rem 1rem; }
+.filtro-pedidos label { display: grid; gap: .3rem; min-width: 12rem; font-weight: 650; font-size: .9rem; }
+.situacao-entregue { color: #28543b; background: #e3eee1; }
+.situacao-enviado { color: #29445c; background: #e0edf4; }
+.situacao-cancelado { color: #772e34; background: #f7e0e0; }
+.conteudo .aviso-pedido { margin-bottom: 1rem; }
+.metadados-pedido { display: grid; gap: .6rem; margin: 0; border-top: 1px solid var(--vex-linha); padding-top: .85rem; }
+.metadados-pedido dt { font-size: .83rem; }
+.metadados-pedido dd { margin: 0; color: var(--vex-suave); }
+.linha-tempo { list-style: none; padding: 0; margin: 0; }
+.linha-tempo li { position: relative; display: grid; padding: 0 0 .8rem 1.2rem; margin-left: .3rem; border-left: 1px solid #a39a90; }
+.linha-tempo li::before { content: ""; position: absolute; width: .65rem; height: .65rem; left: -.355rem; top: .4rem; background: var(--vex-papel); border: 2px solid var(--vex-acao); border-radius: 50%; }
+.linha-tempo li:last-child { border-color: transparent; padding-bottom: 0; }
+.linha-tempo li[aria-current="step"]::before { background: var(--vex-acao); }
+.linha-tempo time { color: var(--vex-suave); font-size: .88rem; }
 @media (max-width: 520px) {
   .barra-carrinho-texto { display: none; }
 }

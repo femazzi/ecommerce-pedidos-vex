@@ -17,7 +17,7 @@ export function VisaoGeral() {
           <header className="painel-cabecalho">
             <h2 id="pedidos">Pedidos</h2>
             <span className="situacao">
-              {resumo.pedidosAbertos} em aberto
+              {resumo.pedidosPendentes} pendente(s)
             </span>
           </header>
           <TabelaRegistros

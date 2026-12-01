@@ -24,3 +24,9 @@ export function FotoProduto({ produto, prioridade = false }) {
 export function AvisoFormulario({ erro }) {
   return erro ? <p className="alert alert-danger" role="alert">{erro}</p> : null;
 }
+import { rotulosSituacao } from './servicos/pedidos.js';
+
+
+export function SituacaoPedido({ situacao }) {
+  return <span className={'situacao situacao-' + situacao.toLowerCase()}>{rotulosSituacao[situacao]}</span>;
+}

@@ -75,7 +75,9 @@ export function Carrinho() {
           <aside className="painel caixa resumo-compra" aria-label="Resumo do carrinho">
             <h2>Resumo</h2>
             <div className="total-compra"><span>Total dos produtos</span><strong>{formatarMoeda(carrinho.total)}</strong></div>
-            {!carrinho.apto && <p role="status">Revise os itens para continuar.</p>}
+            {carrinho.apto
+              ? <Link className="btn btn-vex" to="/checkout">Ir para o checkout <i className="bi bi-arrow-right" aria-hidden="true" /></Link>
+              : <p role="status">Revise os itens para continuar.</p>}
           </aside>
         </div>
       )}

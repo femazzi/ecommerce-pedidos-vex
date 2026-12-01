@@ -1,4 +1,5 @@
-import { useLoaderData } from 'react-router-dom';
+import { Link } from 'react-router-dom';
+import { SituacaoPedido } from './componentes.jsx';
 import { formatarMoeda } from './servicos/dados.js';
 
 export const colunasProdutos = [
@@ -9,35 +10,15 @@ export const colunasProdutos = [
 ];
 
 export const colunasPedidos = [
-  { campo: 'numero', titulo: 'Pedido' },
+  { campo: 'numero', titulo: 'Pedido', formatar: (numero, pedido) => <Link className="link-painel" to={'/pedidos/' + pedido.id}>{numero}</Link> },
   { campo: 'cliente', titulo: 'Cliente' },
   { campo: 'total', titulo: 'Total', formatar: formatarMoeda },
   {
     campo: 'situacao',
     titulo: 'Situação',
-    formatar: valor => (
-      <span className={valor === 'PAGO' ? 'situacao situacao-pago' : 'situacao'}>
-        {valor === 'PAGO' ? 'Pago' : 'Aberto'}
-      </span>
-    ),
+    formatar: valor => <SituacaoPedido situacao={valor} />,
   },
 ];
-
-export function Listagem({ titulo, mensagem, colunas }) {
-  const registros = useLoaderData();
-
-  return (
-    <section>
-      <div className="cabecalho-pagina">
-        <h1>{titulo}</h1>
-        <span>{registros.length} {registros.length === 1 ? 'registro' : 'registros'}</span>
-      </div>
-      <div className="painel">
-        <TabelaRegistros titulo={titulo} mensagem={mensagem} colunas={colunas} registros={registros} />
-      </div>
-    </section>
-  );
-}
 
 export function TabelaRegistros({ titulo, mensagem, colunas, registros }) {
   if (registros.length === 0) {
