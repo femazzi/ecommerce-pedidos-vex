@@ -1,5 +1,8 @@
 # Persistência JDBC na Aula 12
 
+Registro histórico da Aula 12. Para executar a versão atual, consulte a
+[migração para Spring Boot](a14-migracao-spring.md).
+
 O back-end usa PostgreSQL. O [schema SQL](../backend/src/main/resources/schema.sql) cria as tabelas `produtos`, `clientes`, `pedidos` e `itens_pedido`. O banco gera as chaves primárias e aplica unicidade ao código do produto, ao CPF e ao número do pedido. Os valores monetários em `DECIMAL` preservam o preço original com `BigDecimal`, inclusive em itens comprados antes de uma mudança no catálogo.
 
 ## Configurar um banco de desenvolvimento

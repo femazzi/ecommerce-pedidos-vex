@@ -33,7 +33,7 @@ Desenvolver um **sistema completo de gestão de pedidos para um e-commerce**, co
 * Aplicação dos princípios de **POO**;
 * Uso de **Git/GitHub** com fluxo colaborativo;
 * Implementação de **testes automatizados**;
-* Evolução futura para **Spring Boot**, **API RESTful** e **CI/CD**.
+* Persistência com **Spring Boot**, com **API RESTful** e **CI/CD** nas próximas etapas.
 
 ---
 
@@ -57,15 +57,14 @@ Desenvolver um **sistema completo de gestão de pedidos para um e-commerce**, co
 | ---------- | -------------------------------- |
 | **Java**   | Linguagem principal              |
 | **Maven**  | Gerenciamento de dependências    |
+| **Spring Boot e Spring Data JPA** | Aplicação e persistência |
+| **PostgreSQL** | Banco de dados |
+| **JUnit 5, Mockito e JaCoCo** | Testes e cobertura |
 | **Git**    | Controle de versão               |
 | **GitHub** | Repositório remoto e colaboração |
 
 ### Tecnologias previstas para evolução
 
-* Spring Boot
-* JUnit 5
-* Mockito
-* PostgreSQL
 * GitHub Actions
 * Swagger / OpenAPI
 
@@ -75,19 +74,20 @@ Desenvolver um **sistema completo de gestão de pedidos para um e-commerce**, co
 
 ```text
 ecommerce-pedidos-vex/
-├── src/
-│   ├── main/
-│   │   └── java/
-│   │       └── com/vex/ecommerce/
-│   │           ├── modelo/
-│   │           ├── servico/
-│   │           ├── repositorio/
-│   │           ├── excecao/
-│   │           └── util/
-│   └── test/
-│       └── java/
-│           └── com/vex/ecommerce/
-├── pom.xml
+├── backend/
+│   ├── pom.xml
+│   └── src/
+│       ├── main/
+│       │   ├── java/com/vex/ecommerce/
+│       │   │   ├── modelo/
+│       │   │   ├── persistencia/
+│       │   │   ├── servico/
+│       │   │   ├── excecao/
+│       │   │   └── util/
+│       │   └── resources/
+│       └── test/
+├── frontend/
+├── docs/
 ├── README.md
 ├── LICENSE.txt
 └── .gitignore
@@ -324,6 +324,16 @@ Veja as [políticas, os testes e a migração do banco](docs/a13-crud-transacion
 
 ---
 
+## Decisões da Aula 14
+
+O back-end roda em Spring Boot 3.5.16 com Java 17. Quatro entidades JPA
+mapeiam o schema PostgreSQL existente. O Spring Data gera os repositórios
+e os serviços controlam as transações, incluindo a finalização do pedido.
+As validações de domínio e as políticas de exclusão continuam valendo.
+Veja como [iniciar, testar e conferir o registro da migração](docs/a14-migracao-spring.md).
+
+---
+
 ## Licença MIT
 
 Projeto **acadêmico**, desenvolvido para fins educacionais na **Faculdade de Tecnologia SENAI "Antonio Adolpho Lobbe"**.
@@ -332,4 +342,4 @@ Projeto **acadêmico**, desenvolvido para fins educacionais na **Faculdade de Te
 
 ## Status do Projeto
 
-**Em desenvolvimento — Aula 13**
+**Em desenvolvimento — Aula 14**
