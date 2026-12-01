@@ -14,7 +14,7 @@
 
 | Entidade | Inclusão e consulta | Atualização | Exclusão |
 | --- | --- | --- | --- |
-| Produto | `inserir` e `buscarPorId` | Nome, descrição, preço e estoque | Inativa o produto |
+| Produto | `inserir` e `buscarPorId` | Nome, descrição e preço. Estoque via `ajustarEstoque`. | Inativa o produto |
 | Cliente | `inserir` e `buscarPorId` | Nome, e-mail, telefone e endereço | Exclui se estiver sem pedidos |
 | Pedido | `inserir` e `buscarPorId` | Troca o cliente do pedido aberto | Exclui pedido aberto e seus itens |
 | ItemPedido | `inserir`, `buscarPorId` e `listarPorPedido` | Ajusta a quantidade e mantém o preço praticado | Exclui o item de um pedido aberto |
@@ -22,6 +22,10 @@
 O contrato `Repositorio<Entrada, Registro>` padroniza o CRUD dos quatro
 DAOs. As classes de domínio não dependem de JDBC. A troca de SGBD exige
 revisar as consultas e o DDL específicos de PostgreSQL.
+
+`ProdutoDao.ajustarEstoque(id, estoqueEsperado, novoEstoque)` altera o saldo
+somente se o produto estiver ativo e o saldo esperado ainda for o atual.
+A edição de nome, descrição e preço preserva o saldo no banco.
 
 ## Finalização
 
@@ -77,7 +81,7 @@ política de exclusão que a equipe decida rever.
 
 ## Linha de base para a Aula 14
 
-A camada Java de persistência JDBC tem 523 linhas não vazias, contando
+A camada Java de persistência JDBC tem 538 linhas não vazias, contando
 conexão, contrato, exceção e DAOs. A Aula 12 tinha 257, sob o mesmo critério.
 SQL e testes ficam fora dessa contagem. O padrão de abrir a conexão,
 preparar o comando, vincular parâmetros e verificar o resultado se repete

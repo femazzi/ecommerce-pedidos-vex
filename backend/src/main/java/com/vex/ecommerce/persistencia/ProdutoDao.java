@@ -57,16 +57,32 @@ public final class ProdutoDao implements Repositorio<Produto, Produto> {
     @Override
     public void atualizar(long id, Produto produto) {
         PersistenciaException.validarId(id);
-        String sql = "UPDATE produtos SET nome = ?, descricao = ?, preco = ?, estoque = ? WHERE id = ? AND ativo";
+        String sql = "UPDATE produtos SET nome = ?, descricao = ?, preco = ? WHERE id = ? AND ativo";
         try (var banco = conexao.abrir(); var comando = banco.prepareStatement(sql)) {
             comando.setString(1, produto.getNome());
             comando.setString(2, produto.getDescricao());
             comando.setBigDecimal(3, produto.getPreco());
-            comando.setInt(4, produto.getQuantidadeEmEstoque());
-            comando.setLong(5, id);
+            comando.setLong(4, id);
             PersistenciaException.exigirAlteracao(comando.executeUpdate(), "Produto ativo não encontrado: " + id);
         } catch (SQLException causa) {
             throw new PersistenciaException("Não foi possível atualizar o produto " + id + ".", causa);
+        }
+    }
+
+    public void ajustarEstoque(long id, int estoqueEsperado, int novoEstoque) {
+        PersistenciaException.validarId(id);
+        if (estoqueEsperado < 0 || novoEstoque < 0) {
+            throw new IllegalArgumentException("Os valores de estoque devem ser não negativos.");
+        }
+        String sql = "UPDATE produtos SET estoque = ? WHERE id = ? AND ativo AND estoque = ?";
+        try (var banco = conexao.abrir(); var comando = banco.prepareStatement(sql)) {
+            comando.setInt(1, novoEstoque);
+            comando.setLong(2, id);
+            comando.setInt(3, estoqueEsperado);
+            PersistenciaException.exigirAlteracao(comando.executeUpdate(),
+                    "Produto " + id + " indisponível ou com estoque alterado. Consulte o estoque atual antes de ajustar.");
+        } catch (SQLException causa) {
+            throw new PersistenciaException("Não foi possível ajustar o estoque do produto " + id + ".", causa);
         }
     }
 

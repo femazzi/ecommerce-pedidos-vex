@@ -131,6 +131,48 @@ class PersistenciaJdbcIT {
     }
 
     @Test
+    void edicaoDoCatalogoPreservaBaixaDeEstoqueFeitaAposLeitura() throws Exception {
+        comSchema(conexao -> {
+            var produtos = new ProdutoDao(conexao);
+            long produtoId = produtos.inserir(produto("P-CATALOGO", 5));
+            var produtoEmEdicao = produtos.buscarPorId(produtoId).orElseThrow();
+            var cliente = cliente("52998224725");
+            new ClienteDao(conexao).inserir(cliente);
+
+            var pedido = new Pedido("CATALOGO", cliente);
+            pedido.adicionarItem(produtos.buscarPorId(produtoId).orElseThrow(), 2);
+            pagar(pedido);
+            new PedidoDao(conexao).finalizar(pedido);
+            assertEquals(3, produtos.buscarPorId(produtoId).orElseThrow().getQuantidadeEmEstoque());
+
+            produtoEmEdicao.setNome("Acessório atualizado");
+            produtos.atualizar(produtoId, produtoEmEdicao);
+
+            var salvo = produtos.buscarPorId(produtoId).orElseThrow();
+            assertEquals("Acessório atualizado", salvo.getNome());
+            assertEquals(3, salvo.getQuantidadeEmEstoque());
+        });
+    }
+
+    @Test
+    void ajusteDeEstoqueExigeSaldoAtualEProdutoAtivo() throws Exception {
+        comSchema(conexao -> {
+            var produtos = new ProdutoDao(conexao);
+            long produtoId = produtos.inserir(produto("P-AJUSTE", 5));
+
+            produtos.ajustarEstoque(produtoId, 5, 3);
+            assertThrows(PersistenciaException.class, () -> produtos.ajustarEstoque(produtoId, 5, 8));
+            assertThrows(IllegalArgumentException.class, () -> produtos.ajustarEstoque(produtoId, 3, -1));
+            assertEquals(3, produtos.buscarPorId(produtoId).orElseThrow().getQuantidadeEmEstoque());
+
+            produtos.ajustarEstoque(produtoId, 3, 8);
+            assertEquals(8, produtos.buscarPorId(produtoId).orElseThrow().getQuantidadeEmEstoque());
+            produtos.excluir(produtoId);
+            assertThrows(PersistenciaException.class, () -> produtos.ajustarEstoque(produtoId, 8, 10));
+        });
+    }
+
+    @Test
     void desfazPedidoItensEPrimeiraBaixaQuandoOutroItemNaoTemEstoque() throws Exception {
         comSchema(conexao -> {
             var produtos = new ProdutoDao(conexao);
