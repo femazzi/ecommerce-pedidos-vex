@@ -20,15 +20,15 @@ CREATE TABLE clientes (
 CREATE TABLE pedidos (
     id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     numero TEXT NOT NULL UNIQUE CHECK (btrim(numero) <> ''),
-    cliente_id BIGINT NOT NULL REFERENCES clientes(id),
+    cliente_id BIGINT NOT NULL REFERENCES clientes(id) ON DELETE RESTRICT,
     criado_em TIMESTAMP NOT NULL,
     situacao VARCHAR(16) NOT NULL CHECK (situacao IN ('ABERTO', 'PAGO'))
 );
 
 CREATE TABLE itens_pedido (
     id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    pedido_id BIGINT NOT NULL REFERENCES pedidos(id),
-    produto_id BIGINT NOT NULL REFERENCES produtos(id),
+    pedido_id BIGINT NOT NULL REFERENCES pedidos(id) ON DELETE CASCADE,
+    produto_id BIGINT NOT NULL REFERENCES produtos(id) ON DELETE RESTRICT,
     quantidade INTEGER NOT NULL CHECK (quantidade > 0),
     preco_praticado DECIMAL NOT NULL CHECK (preco_praticado > 0 AND preco_praticado < 'Infinity'::numeric)
 );
