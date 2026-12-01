@@ -2,7 +2,7 @@ const moeda = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL
 
 export class ErroDados extends Error {}
 
-export const formatarMoeda = centavos => moeda.format(centavos / 100);
+export const formatarMoeda = (centavos) => moeda.format(centavos / 100);
 
 export function converterPreco(valor) {
   const texto = String(valor ?? '').trim();
@@ -17,7 +17,7 @@ export function converterPreco(valor) {
 function digitoCpf(digitos, tamanho) {
   let soma = 0;
   for (let i = 0; i < tamanho; i += 1) soma += Number(digitos[i]) * (tamanho + 1 - i);
-  return (soma * 10 % 11) % 10;
+  return ((soma * 10) % 11) % 10;
 }
 
 export function normalizarCep(valor) {
@@ -26,19 +26,25 @@ export function normalizarCep(valor) {
   return cep.replace('-', '');
 }
 
-export const formatarCep = cep => cep.slice(0, 5) + '-' + cep.slice(5);
+export const formatarCep = (cep) => cep.slice(0, 5) + '-' + cep.slice(5);
 
 export function validarCliente(entrada, cpfAtual) {
   const nome = String(entrada.nome ?? '').trim();
-  const email = String(entrada.email ?? '').trim().toLowerCase();
+  const email = String(entrada.email ?? '')
+    .trim()
+    .toLowerCase();
   const endereco = String(entrada.endereco ?? '').trim();
   const cpfInformado = String(cpfAtual ?? entrada.cpf ?? '').trim();
   const telefoneInformado = String(entrada.telefone ?? '').trim();
   const cpf = cpfInformado.replace(/\D/g, '');
   const telefone = telefoneInformado.replace(/\D/g, '');
   if (!nome || !endereco) throw new ErroDados('Informe o nome e o endereço com número.');
-  if (!/^(?:\d{11}|\d{3}\.\d{3}\.\d{3}-\d{2})$/.test(cpfInformado) || /^(\d)\1{10}$/.test(cpf)
-      || digitoCpf(cpf, 9) !== Number(cpf[9]) || digitoCpf(cpf, 10) !== Number(cpf[10])) {
+  if (
+    !/^(?:\d{11}|\d{3}\.\d{3}\.\d{3}-\d{2})$/.test(cpfInformado) ||
+    /^(\d)\1{10}$/.test(cpf) ||
+    digitoCpf(cpf, 9) !== Number(cpf[9]) ||
+    digitoCpf(cpf, 10) !== Number(cpf[10])
+  ) {
     throw new ErroDados('Informe um CPF válido de 11 dígitos.');
   }
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new ErroDados('Informe um e-mail válido.');

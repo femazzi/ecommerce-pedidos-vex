@@ -24,17 +24,21 @@ export const transicoesPedido = {
 };
 
 export function registrarCompra(dados, entrada, id) {
-  const cliente = dados.clientes.find(item => item.id === Number(entrada.clienteId));
+  const cliente = dados.clientes.find((item) => item.id === Number(entrada.clienteId));
   if (!cliente) throw new ErroDados('Selecione um cliente cadastrado.');
   const carrinho = resumirCarrinho(dados);
-  if (!carrinho.apto) throw new ErroDados('Revise o carrinho. Existe item indisponível ou o carrinho está vazio.');
-  if (entrada.revisao !== carrinho.revisao) throw new ErroDados('O carrinho mudou. Volte ao carrinho para revisar itens e preços.');
-  if (!Object.hasOwn(rotulosPagamento, entrada.pagamento)) throw new ErroDados('Selecione uma forma de pagamento.');
+  if (!carrinho.apto)
+    throw new ErroDados('Revise o carrinho. Existe item indisponível ou o carrinho está vazio.');
+  if (entrada.revisao !== carrinho.revisao)
+    throw new ErroDados('O carrinho mudou. Volte ao carrinho para revisar itens e preços.');
+  if (!Object.hasOwn(rotulosPagamento, entrada.pagamento))
+    throw new ErroDados('Selecione uma forma de pagamento.');
   const endereco = obterEndereco(cliente, entrada);
   if (entrada.resultado === 'RECUSADO') {
     throw new ErroDados('O pagamento foi recusado. Seus itens continuam no carrinho.');
   }
-  if (!['APROVADO', 'PENDENTE'].includes(entrada.resultado)) throw new ErroDados('Selecione um resultado da simulação.');
+  if (!['APROVADO', 'PENDENTE'].includes(entrada.resultado))
+    throw new ErroDados('Selecione um resultado da simulação.');
 
   const agora = new Date();
   const data = agora.toISOString();
@@ -47,8 +51,16 @@ export function registrarCompra(dados, entrada, id) {
   });
   const numero = 'PED-' + agora.getFullYear() + '-' + String(id).padStart(5, '0');
   const pedido = {
-    id, numero, cliente: cliente.nome, endereco, total: carrinho.total,
-    situacao, pagamento: entrada.pagamento, data, itens, historico,
+    id,
+    numero,
+    cliente: cliente.nome,
+    endereco,
+    total: carrinho.total,
+    situacao,
+    pagamento: entrada.pagamento,
+    data,
+    itens,
+    historico,
   };
   dados.pedidos.push(pedido);
   dados.carrinho = [];
@@ -56,7 +68,8 @@ export function registrarCompra(dados, entrada, id) {
 }
 
 function obterEndereco(cliente, entrada) {
-  if (!['cadastro', 'outro'].includes(entrada.enderecoModo)) throw new ErroDados('Selecione o endereço da compra.');
+  if (!['cadastro', 'outro'].includes(entrada.enderecoModo))
+    throw new ErroDados('Selecione o endereço da compra.');
   const origem = entrada.enderecoModo === 'cadastro' ? cliente : entrada;
   const linha = String(origem.endereco ?? '').trim();
   if (!linha) throw new ErroDados('Informe o endereço com número.');
@@ -64,15 +77,17 @@ function obterEndereco(cliente, entrada) {
 }
 
 export function mudarSituacao(dados, pedidoId, situacao) {
-  const pedido = dados.pedidos.find(item => item.id === Number(pedidoId));
+  const pedido = dados.pedidos.find((item) => item.id === Number(pedidoId));
   if (!pedido) throw new ErroDados('Pedido não encontrado.');
-  if (!transicoesPedido[pedido.situacao].includes(situacao)) throw new ErroDados('A mudança de situação não é permitida.');
+  if (!transicoesPedido[pedido.situacao].includes(situacao))
+    throw new ErroDados('A mudança de situação não é permitida.');
   if (situacao === 'CANCELADO') {
     for (const item of pedido.itens) {
-      const produto = dados.produtos.find(produto => produto.id === item.produtoId);
+      const produto = dados.produtos.find((produto) => produto.id === item.produtoId);
       if (produto) {
         const saldo = produto.estoque + item.quantidade;
-        if (!Number.isSafeInteger(saldo)) throw new ErroDados('O novo saldo de estoque ultrapassa o limite permitido.');
+        if (!Number.isSafeInteger(saldo))
+          throw new ErroDados('O novo saldo de estoque ultrapassa o limite permitido.');
         produto.estoque = saldo;
       }
     }

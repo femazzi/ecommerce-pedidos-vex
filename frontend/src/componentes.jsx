@@ -12,8 +12,14 @@ export function CabecalhoPagina({ titulo, descricao, children }) {
 
 export function FotoProduto({ produto, prioridade = false }) {
   return produto.imagem ? (
-    <img className="foto-produto" src={import.meta.env.BASE_URL + produto.imagem}
-      alt={produto.nome} width={760} height={570} loading={prioridade ? 'eager' : 'lazy'} />
+    <img
+      className="foto-produto"
+      src={import.meta.env.BASE_URL + produto.imagem}
+      alt={produto.nome}
+      width={760}
+      height={570}
+      loading={prioridade ? 'eager' : 'lazy'}
+    />
   ) : (
     <div className="foto-produto foto-indisponivel" role="img" aria-label="Produto sem foto">
       <i className="bi bi-box-seam" aria-hidden="true" />
@@ -22,10 +28,13 @@ export function FotoProduto({ produto, prioridade = false }) {
 }
 
 export function AvisoFormulario({ erro }) {
-  return erro ? <p className="alert alert-danger" role="alert">{erro}</p> : null;
+  return erro ? (
+    <p className="alert alert-danger" role="alert">
+      {erro}
+    </p>
+  ) : null;
 }
 import { rotulosSituacao } from './servicos/pedidos.js';
-
 
 export function SituacaoPedido({ situacao }) {
   return <span className={'situacao situacao-' + situacao.toLowerCase()}>{rotulosSituacao[situacao]}</span>;

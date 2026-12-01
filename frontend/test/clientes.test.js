@@ -1,14 +1,20 @@
-
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { criarApi } from '../src/servicos/apiSimulada.js';
 
 test('cadastro valida CPF, e-mail, CEP e telefone e preserva o CPF na edição', async () => {
   const dados = new Map();
-  const api = criarApi({ getItem: chave => dados.get(chave), setItem: (chave, valor) => dados.set(chave, valor) });
+  const api = criarApi({
+    getItem: (chave) => dados.get(chave),
+    setItem: (chave, valor) => dados.set(chave, valor),
+  });
   const entrada = {
-    nome: 'Lia Souza', cpf: '123.456.789-09', email: 'lia@example.com',
-    telefone: '(16) 98888-6543', cep: '13560-001', endereco: 'Rua das Flores, 30',
+    nome: 'Lia Souza',
+    cpf: '123.456.789-09',
+    email: 'lia@example.com',
+    telefone: '(16) 98888-6543',
+    cep: '13560-001',
+    endereco: 'Rua das Flores, 30',
   };
   for (const [campo, valor, esperado] of [
     ['cpf', '111.111.111-11', /CPF/],

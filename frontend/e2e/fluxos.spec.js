@@ -2,22 +2,34 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 
 async function auditarAcessibilidade(page, rota) {
-  const resultado = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
-  expect(resultado.violations.map(({ id, nodes }) => [id, nodes.flatMap(node => node.target)]), rota).toEqual([]);
+  const resultado = await new AxeBuilder({ page })
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+    .analyze();
+  expect(
+    resultado.violations.map(({ id, nodes }) => [id, nodes.flatMap((node) => node.target)]),
+    rota,
+  ).toEqual([]);
 }
 
 test('filtra o catálogo e cadastra, edita e inativa um produto', async ({ page }) => {
   await page.goto('/catalogo');
-  for (const [largura, colunas] of [[768, 2], [1440, 3]]) {
+  for (const [largura, colunas] of [
+    [768, 2],
+    [1440, 3],
+  ]) {
     await page.setViewportSize({ width: largura, height: 900 });
     const grade = page.locator('.grade-produtos');
     await expect(grade).toBeVisible();
-    expect(await grade.evaluate(elemento => getComputedStyle(elemento).gridTemplateColumns.split(' ').length)).toBe(colunas);
+    expect(
+      await grade.evaluate((elemento) => getComputedStyle(elemento).gridTemplateColumns.split(' ').length),
+    ).toBe(colunas);
   }
   await page.getByLabel('Buscar produto').fill('teclado');
   await page.getByRole('button', { name: 'Filtrar' }).click();
   await expect(page.getByRole('heading', { name: 'Teclado mecânico' })).toBeVisible();
-  await expect.poll(() => page.getByRole('img', { name: 'Teclado mecânico' }).evaluate(imagem => imagem.naturalWidth)).toBeGreaterThan(0);
+  await expect
+    .poll(() => page.getByRole('img', { name: 'Teclado mecânico' }).evaluate((imagem) => imagem.naturalWidth))
+    .toBeGreaterThan(0);
   await expect(page.getByRole('heading', { name: 'Mouse sem fio' })).toHaveCount(0);
 
   await page.getByRole('link', { name: 'Gerenciar produtos' }).click();
@@ -100,10 +112,17 @@ test('rotas principais passam na auditoria automatizada e cabem em 320 px', asyn
   test.setTimeout(60_000);
   await page.setViewportSize({ width: 320, height: 810 });
   for (const [rota, titulo] of [
-    ['/', 'Visão geral da loja'], ['/catalogo', 'Catálogo'], ['/produtos/novo', 'Novo produto'],
-    ['/catalogo/1', 'Teclado mecânico'], ['/produtos', 'Produtos'], ['/clientes', 'Clientes'],
-    ['/carrinho', 'Carrinho'], ['/pedidos', 'Pedidos'],
-    ['/clientes/novo', 'Novo cliente'], ['/pedidos/1', 'PED-2026-00001'], ['/rota-inexistente', 'Página não encontrada'],
+    ['/', 'Visão geral da loja'],
+    ['/catalogo', 'Catálogo'],
+    ['/produtos/novo', 'Novo produto'],
+    ['/catalogo/1', 'Teclado mecânico'],
+    ['/produtos', 'Produtos'],
+    ['/clientes', 'Clientes'],
+    ['/carrinho', 'Carrinho'],
+    ['/pedidos', 'Pedidos'],
+    ['/clientes/novo', 'Novo cliente'],
+    ['/pedidos/1', 'PED-2026-00001'],
+    ['/rota-inexistente', 'Página não encontrada'],
   ]) {
     await page.goto(rota);
     await expect(page.getByRole('heading', { level: 1, name: titulo })).toBeVisible();

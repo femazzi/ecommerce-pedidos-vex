@@ -1,10 +1,12 @@
 # Frontend Vex
 
-Base React da Aula 12 para a gestão de pedidos. A barra superior identifica a Vex e o ambiente de demonstração. O menu lateral reúne todos os módulos e fica horizontal em telas estreitas. A visão geral destaca os pedidos e o estoque do catálogo.
+Aplicação React para catálogo, cadastros e gestão de pedidos. O Bootstrap
+fornece formulários, botões e tabelas. Os estilos da Vex definem a marca,
+o contraste e a disposição dos componentes em celular, tablet e desktop.
 
 ## Executar
 
-Com Node.js 20.19+ ou 22.12+ e npm, execute na raiz do repositório:
+Use Node.js 20.19+ ou 22.12+ e npm. Na raiz do repositório, execute:
 
 ```powershell
 cd frontend
@@ -12,11 +14,50 @@ npm ci
 npm run dev
 ```
 
-Abra o endereço mostrado pelo Vite. Para validar a base, navegue pelas três listas, abra /rota-inexistente e use Tab para verificar o foco e o atalho ao conteúdo.
+Abra o endereço mostrado pelo Vite. A aplicação começa com produtos,
+clientes e pedidos fictícios. Os cadastros e o carrinho persistem no
+navegador por origem.
+
+## Percorrer a loja
+
+| Tela | Fluxo |
+| --- | --- |
+| **Catálogo** | Busque pelo nome ou filtre por categoria e preço. Abra o produto para ver a descrição e adicionar unidades disponíveis ao carrinho. |
+| **Produtos** | Cadastre e edite dados e saldo. A exclusão pede confirmação e remove o produto do catálogo, preservando seu histórico. |
+| **Clientes** | Cadastre ou edite o cliente. O formulário valida CPF, e-mail, CEP e telefone. O CPF fica fixo após o cadastro. |
+| **Carrinho** | Atualize quantidades, remova itens e confira subtotais antes de ir ao checkout. |
+| **Checkout** | Selecione cliente, endereço e pagamento. O seletor de simulação permite testar aprovação, recusa e pendência. |
+| **Pedidos** | Filtre por situação, abra os detalhes e acompanhe a linha do tempo. A lista reflete as compras feitas no navegador. |
+
+Pagamento recusado preserva os itens no carrinho. Um pagamento pendente
+reserva o saldo e cria um pedido em aberto para confirmação. Cancelar esse
+pedido devolve as unidades ao estoque. O pedido guarda o preço e o
+endereço da compra mesmo quando o cadastro é editado depois.
+
+## Testar
 
 ```powershell
+npm test
 npm run lint
+npm run format:check
 npm run build
+npx playwright install chromium
+npm run test:e2e
 ```
 
-React Router carrega as listas por meio de `src/servicos/apiSimulada.js`. Esse módulo concentra as consultas que futuramente chamarão a API Java. A base atual oferece listagens de leitura. Edição, carrinho, checkout e acompanhamento são etapas seguintes.
+Se o Google Chrome já estiver instalado, defina
+`$env:VEX_CHROME_CHANNEL = 'chrome'` antes de executar `npm run test:e2e`.
+A suíte de navegador verifica os cadastros, o checkout responsivo, a
+revalidação do carrinho e a linha do tempo. O axe audita as rotas principais
+com regras WCAG 2.2 AA. A suíte verifica também a navegação por teclado pelo
+atalho de conteúdo e a largura em telas de 320 px.
+`npm run format` aplica Prettier ao código JavaScript e JSX da aplicação e dos testes.
+
+## Estrutura
+
+- `src/roteador.jsx` reúne as rotas, os carregamentos e as ações de formulário.
+- As telas React respondem aos dados das rotas. O carrinho compartilhado na navegação vem do carregador da rota raiz.
+- `src/servicos/apiSimulada.js` concentra o contrato assíncrono e a persistência da demonstração. Preços e totais são calculados em centavos.
+- `src/servicos` também contém as validações e as regras de compra.
+- `test` valida as regras de serviço. `e2e` cobre as interações em navegador.
+- A futura conexão à API REST passa pela camada de serviços.

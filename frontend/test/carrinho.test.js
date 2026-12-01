@@ -1,11 +1,13 @@
-
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { criarApi } from '../src/servicos/apiSimulada.js';
 
 test('carrinho persiste quantidades, evita excesso e sinaliza produto indisponível', async () => {
   const dados = new Map();
-  const armazenamento = { getItem: chave => dados.get(chave), setItem: (chave, valor) => dados.set(chave, valor) };
+  const armazenamento = {
+    getItem: (chave) => dados.get(chave),
+    setItem: (chave, valor) => dados.set(chave, valor),
+  };
   const api = criarApi(armazenamento);
   await api.adicionarAoCarrinho(1, 2);
   await api.adicionarAoCarrinho(1, 1);

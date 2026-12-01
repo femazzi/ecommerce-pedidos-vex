@@ -16,9 +16,7 @@ export function VisaoGeral() {
         <section className="painel painel-pedidos" aria-labelledby="pedidos">
           <header className="painel-cabecalho">
             <h2 id="pedidos">Pedidos</h2>
-            <span className="situacao">
-              {resumo.pedidosPendentes} pendente(s)
-            </span>
+            <span className="situacao">{resumo.pedidosPendentes} pendente(s)</span>
           </header>
           <TabelaRegistros
             titulo="Pedidos da loja"
@@ -37,7 +35,8 @@ export function VisaoGeral() {
           <div className="catalogo-conteudo">
             <h2 id="catalogo">Catálogo</h2>
             <p>
-              {resumo.produtos} {resumo.produtos === 1 ? 'produto' : 'produtos'} · {resumo.semEstoque} sem estoque
+              {resumo.produtos} {resumo.produtos === 1 ? 'produto' : 'produtos'} · {resumo.semEstoque} sem
+              estoque
             </p>
             <Link className="link-painel" to="/catalogo">
               Abrir catálogo <i className="bi bi-arrow-right" aria-hidden="true" />
@@ -45,10 +44,14 @@ export function VisaoGeral() {
           </div>
         </section>
         <section className="linha-clientes" aria-labelledby="clientes">
-          <span className="simbolo-clientes"><i className="bi bi-people" aria-hidden="true" /></span>
+          <span className="simbolo-clientes">
+            <i className="bi bi-people" aria-hidden="true" />
+          </span>
           <div>
             <h2 id="clientes">Clientes</h2>
-            <p>{resumo.clientes} {resumo.clientes === 1 ? 'cliente cadastrado' : 'clientes cadastrados'}</p>
+            <p>
+              {resumo.clientes} {resumo.clientes === 1 ? 'cliente cadastrado' : 'clientes cadastrados'}
+            </p>
           </div>
           <Link className="link-painel" to="/clientes">
             Ver clientes <i className="bi bi-arrow-right" aria-hidden="true" />

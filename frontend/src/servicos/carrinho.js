@@ -2,7 +2,7 @@ import { ErroDados } from './dados.js';
 
 export function resumirCarrinho(dados) {
   const itens = dados.carrinho.map(({ produtoId, quantidade }) => {
-    const produto = dados.produtos.find(item => item.id === produtoId);
+    const produto = dados.produtos.find((item) => item.id === produtoId);
     const disponivel = Boolean(produto?.ativo && produto.estoque >= quantidade);
     return { produtoId, quantidade, produto, disponivel, subtotal: (produto?.preco ?? 0) * quantidade };
   });
@@ -11,8 +11,8 @@ export function resumirCarrinho(dados) {
     itens,
     quantidade: itens.reduce((soma, item) => soma + item.quantidade, 0),
     total,
-    revisao: JSON.stringify(itens.map(item => [item.produtoId, item.quantidade, item.produto?.preco])),
-    apto: itens.length > 0 && itens.every(item => item.disponivel) && Number.isSafeInteger(total),
+    revisao: JSON.stringify(itens.map((item) => [item.produtoId, item.quantidade, item.produto?.preco])),
+    apto: itens.length > 0 && itens.every((item) => item.disponivel) && Number.isSafeInteger(total),
   };
 }
 
@@ -22,11 +22,11 @@ export function definirQuantidade(dados, produtoId, valor, acumular = false) {
   if (!/^\d{1,3}$/.test(texto) || Number(texto) < 1) {
     throw new ErroDados('Informe uma quantidade inteira de 1 a 999.');
   }
-  const produto = dados.produtos.find(item => item.id === id && item.ativo);
+  const produto = dados.produtos.find((item) => item.id === id && item.ativo);
   if (!produto) throw new ErroDados('Este produto não está mais disponível.');
-  const item = dados.carrinho.find(item => item.produtoId === id);
+  const item = dados.carrinho.find((item) => item.produtoId === id);
   if (!acumular && !item) throw new ErroDados('Esse item já saiu do carrinho.');
-  const quantidade = Number(texto) + (acumular ? item?.quantidade ?? 0 : 0);
+  const quantidade = Number(texto) + (acumular ? (item?.quantidade ?? 0) : 0);
   if (quantidade > 999 || quantidade > produto.estoque) {
     throw new ErroDados('Quantidade acima do estoque disponível para ' + produto.nome + '.');
   }

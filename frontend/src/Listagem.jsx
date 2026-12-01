@@ -10,13 +10,21 @@ export const colunasProdutos = [
 ];
 
 export const colunasPedidos = [
-  { campo: 'numero', titulo: 'Pedido', formatar: (numero, pedido) => <Link className="link-painel" to={'/pedidos/' + pedido.id}>{numero}</Link> },
+  {
+    campo: 'numero',
+    titulo: 'Pedido',
+    formatar: (numero, pedido) => (
+      <Link className="link-painel" to={'/pedidos/' + pedido.id}>
+        {numero}
+      </Link>
+    ),
+  },
   { campo: 'cliente', titulo: 'Cliente' },
   { campo: 'total', titulo: 'Total', formatar: formatarMoeda },
   {
     campo: 'situacao',
     titulo: 'Situação',
-    formatar: valor => <SituacaoPedido situacao={valor} />,
+    formatar: (valor) => <SituacaoPedido situacao={valor} />,
   },
 ];
 
@@ -31,11 +39,15 @@ export function TabelaRegistros({ titulo, mensagem, colunas, registros }) {
         <caption className="visually-hidden">{titulo}</caption>
         <thead>
           <tr>
-            {colunas.map(({ campo, titulo: rotulo }) => <th key={campo} scope="col">{rotulo}</th>)}
+            {colunas.map(({ campo, titulo: rotulo }) => (
+              <th key={campo} scope="col">
+                {rotulo}
+              </th>
+            ))}
           </tr>
         </thead>
         <tbody>
-          {registros.map(registro => (
+          {registros.map((registro) => (
             <tr key={registro.id}>
               {colunas.map(({ campo, formatar }) => (
                 <td key={campo}>{formatar ? formatar(registro[campo], registro) : registro[campo]}</td>
