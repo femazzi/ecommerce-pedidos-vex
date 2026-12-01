@@ -25,13 +25,11 @@ export function Layout() {
       <a className="atalho" href="#conteudo">Pular para o conteúdo</a>
       <header className="barra">
         <Link to="/" className="marca" aria-label="Vex, visão geral">
-          <span className="marca-simbolo" aria-hidden="true">V</span>
-          <span><strong>Vex</strong><small>Gestão de pedidos</small></span>
+          <span className="marca-simbolo" aria-hidden="true" />
+          <strong>VEX</strong>
         </Link>
-        <nav className="atalhos-topo" aria-label="Atalhos da loja">
-          <Link to="/produtos"><i className="bi bi-shop" aria-hidden="true" /> Catálogo</Link>
-          <Link to="/pedidos"><i className="bi bi-bag" aria-hidden="true" /> Pedidos</Link>
-        </nav>
+        <span className="marca-contexto">Gestão de pedidos</span>
+        <span className="modo-demonstracao"><i className="bi bi-database" aria-hidden="true" /> Dados simulados</span>
       </header>
       <aside className="lateral">
         <nav className="menu" aria-label="Navegação principal">

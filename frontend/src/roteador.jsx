@@ -8,7 +8,13 @@ async function carregarResumo() {
   const [produtos, clientes, pedidos] = await Promise.all([
     api.listarProdutos(), api.listarClientes(), api.listarPedidos(),
   ]);
-  return { produtos: produtos.length, clientes: clientes.length, pedidos: pedidos.length };
+  return {
+    produtos: produtos.length,
+    clientes: clientes.length,
+    semEstoque: produtos.filter(produto => produto.estoque === 0).length,
+    pedidosAbertos: pedidos.filter(pedido => pedido.situacao === 'ABERTO').length,
+    pedidos: pedidos.slice(0, 4),
+  };
 }
 
 function FalhaAoCarregar() {

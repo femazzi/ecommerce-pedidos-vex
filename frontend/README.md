@@ -1,6 +1,6 @@
 # Frontend Vex
 
-Base React da Aula 12 para a gestão de pedidos. A barra superior dá acesso rápido ao catálogo e aos pedidos. O menu lateral reúne todos os módulos e fica horizontal em telas estreitas. A visão geral exibe os totais dos dados simulados e as listas detalham produtos, clientes e pedidos.
+Base React da Aula 12 para a gestão de pedidos. A barra superior identifica a Vex e o ambiente de demonstração. O menu lateral reúne todos os módulos e fica horizontal em telas estreitas. A visão geral destaca os pedidos e o estoque do catálogo.
 
 ## Executar
 

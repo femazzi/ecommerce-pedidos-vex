@@ -34,31 +34,41 @@ export function Listagem({ titulo, mensagem, colunas }) {
 
   return (
     <section>
-      <h1>{titulo}</h1>
-      <p>Dados simulados</p>
-      {registros.length === 0 ? (
-        <p className="painel mensagem">{mensagem}</p>
-      ) : (
-        <div className="painel table-responsive" role="region" aria-label={titulo} tabIndex={0}>
-          <table className="table tabela">
-            <caption className="visually-hidden">{titulo}</caption>
-            <thead>
-              <tr>
-                {colunas.map(({ campo, titulo: rotulo }) => <th key={campo} scope="col">{rotulo}</th>)}
-              </tr>
-            </thead>
-            <tbody>
-              {registros.map(registro => (
-                <tr key={registro.id}>
-                  {colunas.map(({ campo, formatar }) => (
-                    <td key={campo}>{formatar ? formatar(registro[campo]) : registro[campo]}</td>
-                  ))}
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      )}
+      <div className="cabecalho-pagina">
+        <h1>{titulo}</h1>
+        <span>{registros.length} {registros.length === 1 ? 'registro' : 'registros'}</span>
+      </div>
+      <div className="painel">
+        <TabelaRegistros titulo={titulo} mensagem={mensagem} colunas={colunas} registros={registros} />
+      </div>
     </section>
+  );
+}
+
+export function TabelaRegistros({ titulo, mensagem, colunas, registros }) {
+  if (registros.length === 0) {
+    return <p className="mensagem">{mensagem}</p>;
+  }
+
+  return (
+    <div className="table-responsive" role="region" aria-label={titulo} tabIndex={0}>
+      <table className="table tabela">
+        <caption className="visually-hidden">{titulo}</caption>
+        <thead>
+          <tr>
+            {colunas.map(({ campo, titulo: rotulo }) => <th key={campo} scope="col">{rotulo}</th>)}
+          </tr>
+        </thead>
+        <tbody>
+          {registros.map(registro => (
+            <tr key={registro.id}>
+              {colunas.map(({ campo, formatar }) => (
+                <td key={campo}>{formatar ? formatar(registro[campo]) : registro[campo]}</td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
   );
 }
