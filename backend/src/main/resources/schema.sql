@@ -1,0 +1,38 @@
+CREATE TABLE produtos (
+    id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    codigo TEXT NOT NULL UNIQUE CHECK (btrim(codigo) <> ''),
+    nome TEXT NOT NULL CHECK (btrim(nome) <> ''),
+    descricao TEXT NOT NULL DEFAULT '',
+    preco DECIMAL NOT NULL CHECK (preco > 0 AND preco < 'Infinity'::numeric),
+    estoque INTEGER NOT NULL CHECK (estoque >= 0),
+    ativo BOOLEAN NOT NULL DEFAULT TRUE
+);
+
+CREATE TABLE clientes (
+    id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    cpf VARCHAR(11) NOT NULL UNIQUE CHECK (cpf ~ '^[0-9]{11}$'),
+    nome TEXT NOT NULL CHECK (btrim(nome) <> ''),
+    email TEXT NOT NULL CHECK (btrim(email) <> ''),
+    telefone TEXT NOT NULL CHECK (btrim(telefone) <> ''),
+    endereco TEXT NOT NULL CHECK (btrim(endereco) <> '')
+);
+
+CREATE TABLE pedidos (
+    id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    numero TEXT NOT NULL UNIQUE CHECK (btrim(numero) <> ''),
+    cliente_id BIGINT NOT NULL REFERENCES clientes(id),
+    criado_em TIMESTAMP NOT NULL,
+    situacao VARCHAR(16) NOT NULL CHECK (situacao IN ('ABERTO', 'PAGO'))
+);
+
+CREATE TABLE itens_pedido (
+    id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    pedido_id BIGINT NOT NULL REFERENCES pedidos(id),
+    produto_id BIGINT NOT NULL REFERENCES produtos(id),
+    quantidade INTEGER NOT NULL CHECK (quantidade > 0),
+    preco_praticado DECIMAL NOT NULL CHECK (preco_praticado > 0 AND preco_praticado < 'Infinity'::numeric)
+);
+
+CREATE INDEX pedidos_cliente_idx ON pedidos (cliente_id);
+CREATE INDEX itens_pedido_pedido_idx ON itens_pedido (pedido_id);
+CREATE INDEX itens_pedido_produto_idx ON itens_pedido (produto_id);

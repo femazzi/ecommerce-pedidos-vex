@@ -305,6 +305,15 @@ Aula 10 no [relatório de cobertura](docs/a11-relatorio-de-cobertura.md).
 
 ---
 
+## Decisões da Aula 12
+
+O PostgreSQL armazena produtos, clientes, pedidos e itens com chaves
+geradas pelo banco. Os DAOs JDBC oferecem inclusão e consulta e preservam
+os preços praticados como `BigDecimal`. Veja a [configuração e a prova de
+persistência](docs/a12-persistencia-jdbc.md).
+
+---
+
 ## Licença MIT
 
 Projeto **acadêmico**, desenvolvido para fins educacionais na **Faculdade de Tecnologia SENAI "Antonio Adolpho Lobbe"**.
@@ -313,4 +322,4 @@ Projeto **acadêmico**, desenvolvido para fins educacionais na **Faculdade de Te
 
 ## Status do Projeto
 
-**Em desenvolvimento — Aula 11**
+**Em desenvolvimento — Aula 12**
