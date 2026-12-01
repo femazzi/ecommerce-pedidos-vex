@@ -1,4 +1,4 @@
-import { converterPreco, ErroDados } from './dados.js';
+import { converterPreco, ErroDados, validarCliente } from './dados.js';
 
 const chaveDados = 'vex-loja-v1';
 
@@ -9,8 +9,8 @@ const iniciais = {
     { id: 3, codigo: 'FON-003', nome: 'Fone USB-C', categoria: 'Áudio', preco: 12990, estoque: 0, ativo: true, imagem: 'produto-fone.jpg', descricao: 'Fone intra-auricular com microfone e conector USB-C.' },
   ],
   clientes: [
-    { id: 1, nome: 'Ana Costa', email: 'ana@example.com' },
-    { id: 2, nome: 'Caio Lima', email: 'caio@example.com' },
+    { id: 1, nome: 'Ana Costa', email: 'ana@example.com', cpf: '52998224725', telefone: '16988880001', cep: '13560001', endereco: 'Rua das Flores, 20' },
+    { id: 2, nome: 'Caio Lima', email: 'caio@example.com', cpf: '11144477735', telefone: '16988880002', cep: '13560002', endereco: 'Rua São Carlos, 85' },
   ],
   pedidos: [
     { id: 1, numero: 'PED-2026-00001', cliente: 'Ana Costa', total: 18990, situacao: 'PAGO' },
@@ -23,7 +23,11 @@ export function criarApi(armazenamento) {
   const persistencia = () => armazenamento ?? globalThis.localStorage;
   const ler = () => {
     const salvo = persistencia().getItem(chaveDados);
-    return salvo ? JSON.parse(salvo) : structuredClone(iniciais);
+    if (!salvo) return structuredClone(iniciais);
+    const dados = JSON.parse(salvo);
+    dados.clientes = dados.clientes.map(cliente => cliente.cpf
+      ? cliente : { ...iniciais.clientes.find(item => item.id === cliente.id), ...cliente });
+    return dados;
   };
   const salvar = dados => persistencia().setItem(chaveDados, JSON.stringify(dados));
   const ativos = dados => dados.produtos.filter(produto => produto.ativo);
@@ -32,6 +36,7 @@ export function criarApi(armazenamento) {
   return {
     async listarProdutos() { return ativos(ler()); },
     async listarClientes() { return ler().clientes; },
+    async buscarCliente(id) { return ler().clientes.find(cliente => cliente.id === Number(id)); },
     async listarPedidos() { return ler().pedidos; },
     async buscarProduto(id) { return ativos(ler()).find(produto => produto.id === Number(id)); },
 
@@ -76,6 +81,20 @@ export function criarApi(armazenamento) {
       if (!produto) throw new ErroDados('Produto indisponível.');
       produto.ativo = false;
       salvar(dados);
+    },
+
+    async salvarCliente(entrada, id) {
+      const dados = ler();
+      const cliente = dados.clientes.find(item => item.id === Number(id));
+      if (id != null && !cliente) throw new ErroDados('Cliente indisponível para edição.');
+      const cadastro = validarCliente(entrada, cliente?.cpf);
+      if (dados.clientes.some(item => item.cpf === cadastro.cpf && item.id !== cliente?.id)) {
+        throw new ErroDados('Já existe um cliente com esse CPF.');
+      }
+      const registro = { ...cadastro, id: cliente?.id ?? proximoId(dados.clientes) };
+      dados.clientes = cliente ? dados.clientes.map(item => item.id === cliente.id ? registro : item) : [...dados.clientes, registro];
+      salvar(dados);
+      return registro;
     },
   };
 }

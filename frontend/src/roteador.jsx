@@ -1,17 +1,23 @@
 import { createBrowserRouter, data, isRouteErrorResponse, Link, redirect, useRouteError } from 'react-router-dom';
 import { Catalogo, DetalheProduto } from './Catalogo.jsx';
+import { Clientes, FormCliente } from './Clientes.jsx';
 import { Layout } from './Layout.jsx';
-import { Listagem, colunasClientes, colunasPedidos } from './Listagem.jsx';
+import { Listagem, colunasPedidos } from './Listagem.jsx';
 import { ExcluirProduto, FormProduto, Produtos } from './Produtos.jsx';
 import { VisaoGeral } from './VisaoGeral.jsx';
 import { api } from './servicos/apiSimulada.js';
 import { ErroDados } from './servicos/dados.js';
 
-async function carregarProduto({ params }) {
-  const produto = await api.buscarProduto(params.id);
-  if (!produto) throw new Response('Produto não encontrado.', { status: 404 });
-  return produto;
+function carregarPorId(buscar) {
+  return async ({ params }) => {
+    const registro = await buscar(params.id);
+    if (!registro) throw new Response('Registro não encontrado.', { status: 404 });
+    return registro;
+  };
 }
+
+const carregarProduto = carregarPorId(api.buscarProduto);
+const carregarCliente = carregarPorId(api.buscarCliente);
 
 function acaoFormulario(salvar, destino) {
   return async ({ request, params }) => {
@@ -73,12 +79,9 @@ export const roteador = createBrowserRouter([
       { path: 'produtos/novo', action: acaoFormulario(api.salvarProduto, '/produtos'), element: <FormProduto /> },
       { path: 'produtos/:id/editar', loader: carregarProduto, action: acaoFormulario(api.salvarProduto, '/produtos'), errorElement: <FalhaAoCarregar />, element: <FormProduto /> },
       { path: 'produtos/:id/excluir', loader: carregarProduto, action: acaoFormulario((_, id) => api.inativarProduto(id), '/produtos'), errorElement: <FalhaAoCarregar />, element: <ExcluirProduto /> },
-      {
-        path: 'clientes',
-        loader: api.listarClientes,
-        errorElement: <FalhaAoCarregar />,
-        element: <Listagem titulo="Clientes" mensagem="Nenhum cliente cadastrado." colunas={colunasClientes} />,
-      },
+      { path: 'clientes', loader: api.listarClientes, errorElement: <FalhaAoCarregar />, element: <Clientes /> },
+      { path: 'clientes/novo', action: acaoFormulario(api.salvarCliente, '/clientes'), element: <FormCliente /> },
+      { path: 'clientes/:id/editar', loader: carregarCliente, action: acaoFormulario(api.salvarCliente, '/clientes'), errorElement: <FalhaAoCarregar />, element: <FormCliente /> },
       {
         path: 'pedidos',
         loader: api.listarPedidos,

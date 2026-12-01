@@ -8,11 +8,6 @@ export const colunasProdutos = [
   { campo: 'estoque', titulo: 'Estoque' },
 ];
 
-export const colunasClientes = [
-  { campo: 'nome', titulo: 'Nome' },
-  { campo: 'email', titulo: 'E-mail' },
-];
-
 export const colunasPedidos = [
   { campo: 'numero', titulo: 'Pedido' },
   { campo: 'cliente', titulo: 'Cliente' },
