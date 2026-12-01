@@ -334,6 +334,15 @@ Veja como [iniciar, testar e conferir o registro da migração](docs/a14-migraca
 
 ---
 
+## Frontend
+
+O React oferece catálogo navegável, gestão de produtos e clientes,
+carrinho persistente, checkout simulado e acompanhamento de pedidos.
+Consulte o [guia do frontend](frontend/README.md) para rodar a aplicação
+e reproduzir os testes de interface.
+
+---
+
 ## Licença MIT
 
 Projeto **acadêmico**, desenvolvido para fins educacionais na **Faculdade de Tecnologia SENAI "Antonio Adolpho Lobbe"**.
