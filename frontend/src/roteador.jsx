@@ -1,16 +1,14 @@
 import { createBrowserRouter, Link } from 'react-router-dom';
 import { Layout } from './Layout.jsx';
 import { Listagem, colunasClientes, colunasPedidos, colunasProdutos } from './Listagem.jsx';
+import { VisaoGeral } from './VisaoGeral.jsx';
 import { api } from './servicos/apiSimulada.js';
 
-function VisaoGeral() {
-  return (
-    <section className="abertura">
-      <h1>Visão geral</h1>
-      <p>Consulte o catálogo, os clientes e os pedidos da loja.</p>
-      <Link className="btn btn-vex" to="/pedidos">Ver pedidos</Link>
-    </section>
-  );
+async function carregarResumo() {
+  const [produtos, clientes, pedidos] = await Promise.all([
+    api.listarProdutos(), api.listarClientes(), api.listarPedidos(),
+  ]);
+  return { produtos: produtos.length, clientes: clientes.length, pedidos: pedidos.length };
 }
 
 function FalhaAoCarregar() {
@@ -39,7 +37,7 @@ export const roteador = createBrowserRouter([
     element: <Layout />,
     hydrateFallbackElement: <main className="conteudo" role="status">Carregando…</main>,
     children: [
-      { index: true, element: <VisaoGeral /> },
+      { index: true, loader: carregarResumo, errorElement: <FalhaAoCarregar />, element: <VisaoGeral /> },
       {
         path: 'produtos',
         loader: api.listarProdutos,

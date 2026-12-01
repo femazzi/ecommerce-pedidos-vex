@@ -1,9 +1,9 @@
 :root {
-  --vex-tinta: #172526;
-  --vex-suave: #4d6063;
-  --vex-fundo: #f3f5f6;
-  --vex-linha: #d5dfdf;
-  --vex-verde: #075e52;
+  --vex-tinta: #1d2b24;
+  --vex-suave: #516056;
+  --vex-fundo: #f7f7f2;
+  --vex-linha: #dce1d9;
+  --vex-verde: #165440;
 }
 
 body {
@@ -34,9 +34,24 @@ a:focus-visible, button:focus-visible, main:focus-visible, .painel:focus-visible
 .estrutura { min-height: 100vh; }
 
 .barra {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem;
   background: white;
   border-bottom: 1px solid var(--vex-linha);
-  padding: 1.2rem clamp(1rem, 4vw, 2rem) 0;
+  padding: .9rem clamp(1rem, 4vw, 2rem);
+}
+
+.atalhos-topo { display: flex; align-items: center; gap: clamp(.6rem, 3vw, 1.5rem); }
+.atalhos-topo a { color: var(--vex-tinta); text-decoration: none; font-weight: 600; font-size: .88rem; }
+.atalhos-topo a:hover { color: var(--vex-verde); text-decoration: underline; }
+.atalhos-topo i { margin-right: .2rem; }
+
+.lateral {
+  background: #fff;
+  border-bottom: 1px solid var(--vex-linha);
+  padding: 0 1rem;
 }
 
 .marca {
@@ -67,12 +82,15 @@ a:focus-visible, button:focus-visible, main:focus-visible, .painel:focus-visible
   display: flex;
   flex-wrap: wrap;
   gap: .35rem;
-  padding: 1rem 0 .65rem;
+  padding: .55rem 0;
 }
 
 .menu a {
-  padding: .64rem .72rem;
-  border-radius: .55rem;
+  display: flex;
+  align-items: center;
+  gap: .6rem;
+  padding: .55rem .7rem;
+  border-radius: .45rem;
   color: var(--vex-suave);
   text-decoration: none;
   font-weight: 600;
@@ -86,7 +104,8 @@ a:focus-visible, button:focus-visible, main:focus-visible, .painel:focus-visible
 .conteudo {
   width: 100%;
   max-width: 82rem;
-  padding: clamp(1.1rem, 5vw, 3.75rem);
+  padding: clamp(1rem, 4vw, 3rem);
+  min-width: 0;
 }
 
 .conteudo h1 {
@@ -99,11 +118,51 @@ a:focus-visible, button:focus-visible, main:focus-visible, .painel:focus-visible
 .conteudo p { color: var(--vex-suave); }
 
 .abertura {
-  padding: clamp(1.3rem, 4vw, 3rem);
-  border: 1px solid #c4dfd7;
-  border-radius: 1.1rem;
-  background: linear-gradient(115deg, #e5f4ed, #f8fcfa);
+  display: grid;
+  overflow: hidden;
+  border-radius: .9rem;
+  color: #fff9e8;
+  background: #163a2f;
 }
+
+.abertura-texto { align-self: center; padding: clamp(1.4rem, 4vw, 3rem); }
+.abertura h1 { max-width: 12ch; font-size: clamp(2.15rem, 5vw, 3.6rem); }
+.abertura p { max-width: 33ch; color: #d5e1d7; margin-bottom: 1.5rem; }
+.abertura .btn-vex {
+  --bs-btn-color: #173a2e;
+  --bs-btn-bg: #fff4d8;
+  --bs-btn-border-color: #fff4d8;
+  --bs-btn-hover-color: #173a2e;
+  --bs-btn-hover-bg: #e9dfc5;
+  --bs-btn-hover-border-color: #e9dfc5;
+}
+.abertura .btn-vex i { margin-left: .45rem; }
+.abertura-imagem { width: 100%; height: 100%; max-height: 24rem; min-height: 11rem; object-fit: cover; }
+
+.resumo-loja { margin-top: clamp(1.6rem, 4vw, 2.6rem); }
+.resumo-cabecalho { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .4rem; }
+.resumo-cabecalho h2 { font-size: 1.35rem; font-weight: 700; margin: 0; }
+.resumo-cabecalho > span { color: var(--vex-suave); font-size: .85rem; }
+.resumo-lista { list-style: none; display: grid; gap: .75rem; padding: 0; margin: .9rem 0 0; }
+.resumo-cartao {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: .75rem;
+  min-height: 5.1rem;
+  padding: .85rem 1rem;
+  border: 1px solid var(--vex-linha);
+  border-radius: .7rem;
+  color: var(--vex-tinta);
+  background: white;
+  text-decoration: none;
+  font-size: .87rem;
+  font-weight: 600;
+}
+.resumo-cartao:hover { color: var(--vex-verde); border-color: #7f9e8e; }
+.resumo-cartao strong { display: block; font-size: 1.45rem; line-height: 1.2; }
+.resumo-icone { padding: .6rem; border-radius: .5rem; color: var(--vex-verde); background: #e7f1e9; font-size: 1.05rem; }
+.resumo-seta { color: var(--vex-suave); }
 
 .btn-vex {
   --bs-btn-color: white;
@@ -143,8 +202,23 @@ a:focus-visible, button:focus-visible, main:focus-visible, .painel:focus-visible
 
 .situacao-pago { color: var(--vex-verde); background: #ddf1e7; }
 
-@media (min-width: 840px) {
-  .estrutura { display: grid; grid-template-columns: 14.5rem minmax(0, 1fr); }
-  .barra { border-bottom: 0; border-right: 1px solid var(--vex-linha); padding: 1.65rem 1.25rem; }
-  .menu { flex-direction: column; padding-top: 2rem; }
+@media (min-width: 600px) {
+  .abertura { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .resumo-lista { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+@media (min-width: 920px) {
+  .estrutura {
+    display: grid;
+    grid-template: "barra barra" auto "lateral conteudo" 1fr / 13rem minmax(0, 1fr);
+  }
+  .barra { grid-area: barra; }
+  .lateral { grid-area: lateral; border-bottom: 0; border-right: 1px solid var(--vex-linha); }
+  .conteudo { grid-area: conteudo; }
+  .menu { flex-direction: column; padding-top: 1.3rem; }
+}
+
+@media (max-width: 420px) {
+  .marca small { display: none; }
+  .menu a { gap: .35rem; padding-inline: .5rem; font-size: .88rem; }
 }
