@@ -1,8 +1,29 @@
-import { createBrowserRouter, Link } from 'react-router-dom';
+import { createBrowserRouter, data, isRouteErrorResponse, Link, redirect, useRouteError } from 'react-router-dom';
+import { Catalogo, DetalheProduto } from './Catalogo.jsx';
 import { Layout } from './Layout.jsx';
-import { Listagem, colunasClientes, colunasPedidos, colunasProdutos } from './Listagem.jsx';
+import { Listagem, colunasClientes, colunasPedidos } from './Listagem.jsx';
+import { ExcluirProduto, FormProduto, Produtos } from './Produtos.jsx';
 import { VisaoGeral } from './VisaoGeral.jsx';
 import { api } from './servicos/apiSimulada.js';
+import { ErroDados } from './servicos/dados.js';
+
+async function carregarProduto({ params }) {
+  const produto = await api.buscarProduto(params.id);
+  if (!produto) throw new Response('Produto não encontrado.', { status: 404 });
+  return produto;
+}
+
+function acaoFormulario(salvar, destino) {
+  return async ({ request, params }) => {
+    try {
+      await salvar(Object.fromEntries(await request.formData()), params.id);
+      return redirect(destino);
+    } catch (erro) {
+      if (!(erro instanceof ErroDados)) throw erro;
+      return data({ erro: erro.message }, { status: 400 });
+    }
+  };
+}
 
 async function carregarResumo() {
   const [produtos, clientes, pedidos] = await Promise.all([
@@ -18,6 +39,8 @@ async function carregarResumo() {
 }
 
 function FalhaAoCarregar() {
+  const erro = useRouteError();
+  if (isRouteErrorResponse(erro) && erro.status === 404) return <NaoEncontrada />;
   return (
     <section>
       <h1>Não foi possível carregar os dados</h1>
@@ -44,12 +67,12 @@ export const roteador = createBrowserRouter([
     hydrateFallbackElement: <main className="conteudo" role="status">Carregando…</main>,
     children: [
       { index: true, loader: carregarResumo, errorElement: <FalhaAoCarregar />, element: <VisaoGeral /> },
-      {
-        path: 'produtos',
-        loader: api.listarProdutos,
-        errorElement: <FalhaAoCarregar />,
-        element: <Listagem titulo="Produtos" mensagem="Nenhum produto cadastrado." colunas={colunasProdutos} />,
-      },
+      { path: 'catalogo', loader: api.listarProdutos, errorElement: <FalhaAoCarregar />, element: <Catalogo /> },
+      { path: 'catalogo/:id', loader: carregarProduto, errorElement: <FalhaAoCarregar />, element: <DetalheProduto /> },
+      { path: 'produtos', loader: api.listarProdutos, errorElement: <FalhaAoCarregar />, element: <Produtos /> },
+      { path: 'produtos/novo', action: acaoFormulario(api.salvarProduto, '/produtos'), element: <FormProduto /> },
+      { path: 'produtos/:id/editar', loader: carregarProduto, action: acaoFormulario(api.salvarProduto, '/produtos'), errorElement: <FalhaAoCarregar />, element: <FormProduto /> },
+      { path: 'produtos/:id/excluir', loader: carregarProduto, action: acaoFormulario((_, id) => api.inativarProduto(id), '/produtos'), errorElement: <FalhaAoCarregar />, element: <ExcluirProduto /> },
       {
         path: 'clientes',
         loader: api.listarClientes,

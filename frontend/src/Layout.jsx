@@ -3,6 +3,7 @@ import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 
 const secoes = [
   { rota: '/', nome: 'Visão geral', icone: 'grid-1x2' },
+  { rota: '/catalogo', nome: 'Catálogo', icone: 'shop' },
   { rota: '/produtos', nome: 'Produtos', icone: 'box-seam' },
   { rota: '/clientes', nome: 'Clientes', icone: 'people' },
   { rota: '/pedidos', nome: 'Pedidos', icone: 'receipt' },

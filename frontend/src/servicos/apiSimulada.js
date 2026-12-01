@@ -1,21 +1,83 @@
-const produtos = [
-  { id: 1, codigo: 'TEC-001', nome: 'Teclado mecânico', preco: 189.90, estoque: 12 },
-  { id: 2, codigo: 'MOU-002', nome: 'Mouse sem fio', preco: 79.90, estoque: 8 },
-  { id: 3, codigo: 'FON-003', nome: 'Fone USB-C', preco: 129.90, estoque: 0 },
-];
+import { converterPreco, ErroDados } from './dados.js';
 
-const clientes = [
-  { id: 1, nome: 'Ana Costa', email: 'ana@example.com' },
-  { id: 2, nome: 'Caio Lima', email: 'caio@example.com' },
-];
+const chaveDados = 'vex-loja-v1';
 
-const pedidos = [
-  { id: 1, numero: 'PED-2026-00001', cliente: 'Ana Costa', total: 189.90, situacao: 'PAGO' },
-  { id: 2, numero: 'PED-2026-00002', cliente: 'Caio Lima', total: 79.90, situacao: 'ABERTO' },
-];
-
-export const api = {
-  async listarProdutos() { return structuredClone(produtos); },
-  async listarClientes() { return structuredClone(clientes); },
-  async listarPedidos() { return structuredClone(pedidos); },
+const iniciais = {
+  produtos: [
+    { id: 1, codigo: 'TEC-001', nome: 'Teclado mecânico', categoria: 'Teclados', preco: 18990, estoque: 12, ativo: true, imagem: 'produto-teclado.jpg', descricao: 'Teclado compacto com teclas táteis e conexão USB-C.' },
+    { id: 2, codigo: 'MOU-002', nome: 'Mouse sem fio', categoria: 'Mouses', preco: 7990, estoque: 8, ativo: true, imagem: 'produto-mouse.jpg', descricao: 'Mouse compacto com conexão sem fio e receptor USB.' },
+    { id: 3, codigo: 'FON-003', nome: 'Fone USB-C', categoria: 'Áudio', preco: 12990, estoque: 0, ativo: true, imagem: 'produto-fone.jpg', descricao: 'Fone intra-auricular com microfone e conector USB-C.' },
+  ],
+  clientes: [
+    { id: 1, nome: 'Ana Costa', email: 'ana@example.com' },
+    { id: 2, nome: 'Caio Lima', email: 'caio@example.com' },
+  ],
+  pedidos: [
+    { id: 1, numero: 'PED-2026-00001', cliente: 'Ana Costa', total: 18990, situacao: 'PAGO' },
+    { id: 2, numero: 'PED-2026-00002', cliente: 'Caio Lima', total: 7990, situacao: 'ABERTO' },
+  ],
+  carrinho: [],
 };
+
+export function criarApi(armazenamento) {
+  const persistencia = () => armazenamento ?? globalThis.localStorage;
+  const ler = () => {
+    const salvo = persistencia().getItem(chaveDados);
+    return salvo ? JSON.parse(salvo) : structuredClone(iniciais);
+  };
+  const salvar = dados => persistencia().setItem(chaveDados, JSON.stringify(dados));
+  const ativos = dados => dados.produtos.filter(produto => produto.ativo);
+  const proximoId = registros => registros.reduce((maior, registro) => Math.max(maior, registro.id), 0) + 1;
+
+  return {
+    async listarProdutos() { return ativos(ler()); },
+    async listarClientes() { return ler().clientes; },
+    async listarPedidos() { return ler().pedidos; },
+    async buscarProduto(id) { return ativos(ler()).find(produto => produto.id === Number(id)); },
+
+    async salvarProduto(entrada, id) {
+      const dados = ler();
+      const produto = id == null ? undefined : ativos(dados).find(item => item.id === Number(id));
+      if (id != null && !produto) throw new ErroDados('Produto indisponível para edição.');
+
+      const codigo = String(entrada.codigo ?? '').trim().toUpperCase();
+      const nome = String(entrada.nome ?? '').trim();
+      const categoria = String(entrada.categoria ?? '').trim();
+      const descricao = String(entrada.descricao ?? '').trim();
+      if (!codigo || !nome || !categoria) throw new ErroDados('Preencha o código, o nome e a categoria.');
+      if (dados.produtos.some(item => item.codigo === codigo && item.id !== produto?.id)) {
+        throw new ErroDados('Já existe um produto com esse código.');
+      }
+      const preco = converterPreco(entrada.preco);
+      const saldo = String(entrada.estoque ?? '').trim();
+      if (!/^\d+$/.test(saldo) || !Number.isSafeInteger(Number(saldo))) {
+        throw new ErroDados('Informe um estoque inteiro não negativo.');
+      }
+      let estoque = Number(saldo);
+      if (produto) {
+        const anterior = Number(entrada.estoqueOriginal);
+        if (!Number.isSafeInteger(anterior) || entrada.estoqueOriginal == null || entrada.estoqueOriginal === '') {
+          throw new ErroDados('Reabra a edição para carregar o estoque atual.');
+        }
+        if (estoque === anterior) estoque = produto.estoque;
+        else if (anterior !== produto.estoque) {
+          throw new ErroDados('O estoque mudou. Reabra a edição antes de ajustá-lo.');
+        }
+      }
+      const registro = { ...produto, id: produto?.id ?? proximoId(dados.produtos), codigo, nome, categoria, descricao, preco, estoque, ativo: true };
+      dados.produtos = produto ? dados.produtos.map(item => item.id === produto.id ? registro : item) : [...dados.produtos, registro];
+      salvar(dados);
+      return registro;
+    },
+
+    async inativarProduto(id) {
+      const dados = ler();
+      const produto = ativos(dados).find(item => item.id === Number(id));
+      if (!produto) throw new ErroDados('Produto indisponível.');
+      produto.ativo = false;
+      salvar(dados);
+    },
+  };
+}
+
+export const api = criarApi();

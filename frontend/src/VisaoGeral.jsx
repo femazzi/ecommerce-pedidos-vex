@@ -39,8 +39,8 @@ export function VisaoGeral() {
             <p>
               {resumo.produtos} {resumo.produtos === 1 ? 'produto' : 'produtos'} · {resumo.semEstoque} sem estoque
             </p>
-            <Link className="link-painel" to="/produtos">
-              Consultar produtos <i className="bi bi-arrow-right" aria-hidden="true" />
+            <Link className="link-painel" to="/catalogo">
+              Abrir catálogo <i className="bi bi-arrow-right" aria-hidden="true" />
             </Link>
           </div>
         </section>
