@@ -78,7 +78,7 @@ public class ItemPedido {
         return quantidade;
     }
 
-    private void setQuantidade(int quantidade) {
+    void setQuantidade(int quantidade) {
         if (quantidade <= 0) {
             throw new IllegalArgumentException("Quantidade do item deve ser positiva: " + quantidade);
         }

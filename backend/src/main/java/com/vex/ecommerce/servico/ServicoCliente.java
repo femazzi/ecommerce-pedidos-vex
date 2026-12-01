@@ -1,0 +1,67 @@
+package com.vex.ecommerce.servico;
+
+import com.vex.ecommerce.excecao.CadastroDuplicadoException;
+import com.vex.ecommerce.modelo.Cliente;
+import com.vex.ecommerce.persistencia.ClienteRepository;
+import com.vex.ecommerce.persistencia.PedidoRepository;
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.NoSuchElementException;
+import java.util.Optional;
+
+@Service
+@Transactional
+public class ServicoCliente {
+    private final ClienteRepository clientes;
+    private final PedidoRepository pedidos;
+
+    public ServicoCliente(ClienteRepository clientes, PedidoRepository pedidos) {
+        this.clientes = clientes;
+        this.pedidos = pedidos;
+    }
+
+    @Transactional(rollbackFor = CadastroDuplicadoException.class)
+    public long cadastrar(String nome, String cpf, String email, String telefone, String endereco)
+            throws CadastroDuplicadoException {
+        try {
+            return clientes.saveAndFlush(new Cliente(nome, cpf, email, telefone, endereco)).getId();
+        } catch (DataIntegrityViolationException erro) {
+            throw new CadastroDuplicadoException("cliente", "CPF");
+        }
+    }
+
+    @Transactional(readOnly = true)
+    public Optional<Cliente> buscar(long id) {
+        return clientes.findById(id);
+    }
+
+    public void atualizar(long id, String nome, String email, String telefone, String endereco) {
+        Cliente cliente = exigirCliente(id);
+        cliente.setNome(nome);
+        cliente.setEmail(email);
+        cliente.setTelefone(telefone);
+        cliente.setEndereco(endereco);
+    }
+
+    public void excluir(long id) {
+        Cliente cliente = exigirCliente(id);
+        if (pedidos.existsByClienteId(id)) {
+            throw new IllegalStateException("O cliente " + id + " possui pedidos e não pode ser excluído.");
+        }
+        try {
+            clientes.delete(cliente);
+            clientes.flush();
+        } catch (DataIntegrityViolationException erro) {
+            throw new IllegalStateException("O cliente " + id + " possui pedidos e não pode ser excluído.", erro);
+        }
+    }
+
+    private Cliente exigirCliente(long id) {
+        if (id <= 0) {
+            throw new IllegalArgumentException("Informe um ID positivo: " + id);
+        }
+        return clientes.findById(id).orElseThrow(() -> new NoSuchElementException("Cliente não encontrado: " + id));
+    }
+}

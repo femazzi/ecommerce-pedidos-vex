@@ -62,6 +62,11 @@ public class Produto {
     }
 
     public void baixarEstoque(int quantidade) throws EstoqueInsuficienteException {
+        exigirEstoqueDisponivel(quantidade);
+        this.quantidadeEmEstoque -= quantidade;
+    }
+
+    void exigirEstoqueDisponivel(int quantidade) throws EstoqueInsuficienteException {
         if (quantidade <= 0) {
             throw new IllegalArgumentException("Quantidade deve ser positiva: " + quantidade);
         }
@@ -71,7 +76,6 @@ public class Produto {
         if (quantidade > quantidadeEmEstoque) {
             throw new EstoqueInsuficienteException(codigo, quantidade, quantidadeEmEstoque);
         }
-        this.quantidadeEmEstoque -= quantidade;
     }
 
     // Getters e Setters (sem setter para o atributo 'codigo')

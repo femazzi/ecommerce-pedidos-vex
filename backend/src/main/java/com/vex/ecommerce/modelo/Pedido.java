@@ -26,6 +26,8 @@ import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.NoSuchElementException;
+import java.util.Objects;
 
 @Entity
 @Table(name = "pedidos")
@@ -79,8 +81,44 @@ public class Pedido {
         exigirPedidoEmAberto();
         ItemPedido item = new ItemPedido(produto, quantidade);
         produto.baixarEstoque(quantidade);
+        vincularItem(item);
+    }
+
+    public ItemPedido adicionarItemAoRascunho(Produto produto, int quantidade)
+            throws EstoqueInsuficienteException, PedidoInvalidoException {
+        exigirPedidoEmAberto();
+        ItemPedido item = new ItemPedido(produto, quantidade);
+        produto.exigirEstoqueDisponivel(quantidade);
+        vincularItem(item);
+        return item;
+    }
+
+    private void vincularItem(ItemPedido item) {
         item.vincularAoPedido(this);
         itens.add(item);
+    }
+
+    public void alterarCliente(Cliente cliente) throws PedidoInvalidoException {
+        exigirPedidoEmAberto();
+        setCliente(cliente);
+    }
+
+    public void alterarQuantidade(long itemId, int quantidade)
+            throws EstoqueInsuficienteException, PedidoInvalidoException {
+        exigirPedidoEmAberto();
+        ItemPedido item = encontrarItem(itemId);
+        item.getProduto().exigirEstoqueDisponivel(quantidade);
+        item.setQuantidade(quantidade);
+    }
+
+    public void removerItem(long itemId) throws PedidoInvalidoException {
+        exigirPedidoEmAberto();
+        itens.remove(encontrarItem(itemId));
+    }
+
+    private ItemPedido encontrarItem(long itemId) {
+        return itens.stream().filter(item -> Objects.equals(item.getId(), itemId)).findFirst()
+                .orElseThrow(() -> new NoSuchElementException("Item " + itemId + " não encontrado neste pedido."));
     }
 
     public void adicionarItem(Produto produto) throws EstoqueInsuficienteException, PedidoInvalidoException {
@@ -112,7 +150,7 @@ public class Pedido {
         return true;
     }
 
-    private void exigirPedidoEmAberto() throws PedidoInvalidoException {
+    public void exigirPedidoEmAberto() throws PedidoInvalidoException {
         if (situacao == SituacaoPedido.PAGO) {
             throw new PedidoInvalidoException(numero, "Este pedido já foi pago. Consulte o comprovante ou abra outro pedido.");
         }
