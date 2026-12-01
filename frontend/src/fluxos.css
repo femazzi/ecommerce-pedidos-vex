@@ -28,12 +28,57 @@
 .compra-produto { display: grid; align-content: start; gap: .6rem; }
 .compra-produto p { margin: 0; }
 .preco-detalhe { font-size: 1.6rem; }
+.barra-carrinho {
+  display: inline-flex;
+  align-items: center;
+  flex: 0 0 auto;
+  gap: .45rem;
+  min-height: 2.5rem;
+  padding: .35rem .6rem;
+  color: #fff8ee;
+  border: 1px solid #827884;
+  border-radius: .4rem;
+  text-decoration: none;
+  font-size: .9rem;
+  font-weight: 650;
+}
+.barra-carrinho:hover, .barra-carrinho.active { color: #fff; background: #4c3430; }
+.barra-carrinho-contagem {
+  min-width: 1.4rem;
+  padding-inline: .25rem;
+  border-radius: .25rem;
+  background: var(--vex-ambar);
+  color: var(--vex-tinta);
+  text-align: center;
+}
+.colunas-compra { display: grid; align-items: start; gap: 1rem; }
+.resumo-compra { display: grid; gap: 1rem; }
+.total-compra { display: flex; justify-content: space-between; align-items: baseline; gap: .75rem; }
+.total-compra strong, .subtotal-linha { font-variant-numeric: tabular-nums; }
+.lista-carrinho { list-style: none; margin: 0; padding: 0; }
+.linha-carrinho { display: grid; grid-template-columns: 4.5rem minmax(0, 1fr); gap: .75rem; padding: 1rem; }
+.linha-carrinho + .linha-carrinho { border-top: 1px solid var(--vex-linha); }
+.linha-carrinho .foto-produto { border-radius: .35rem; font-size: 1.5rem; }
+.linha-carrinho .subtotal-linha { grid-column: 2; }
+.linha-carrinho h2 a { color: var(--vex-tinta); font-size: inherit; }
+.linha-carrinho p { margin: .2rem 0 .55rem; font-size: .88rem; }
+.linha-carrinho .formulario { gap: .55rem; }
+.linha-carrinho .acoes, .compra-acoes .acoes { align-items: end; }
+.conteudo .aviso-estoque { color: #7b451b; }
+.quantidade { width: 4.7rem; }
+.compra-acoes { margin-top: .5rem; }
+@media (max-width: 520px) {
+  .barra-carrinho-texto { display: none; }
+}
 @media (min-width: 540px) {
   .grade-formulario, .grade-produtos, .filtros { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .linha-carrinho { grid-template-columns: 5.5rem minmax(0, 1fr) auto; }
+  .linha-carrinho .subtotal-linha { grid-column: auto; }
 }
 @media (min-width: 740px) {
   .detalhe-produto { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); }
   .filtros { grid-template-columns: minmax(9rem, 1.3fr) repeat(2, minmax(7rem, 1fr)) auto; }
+  .colunas-compra { grid-template-columns: minmax(0, 1fr) minmax(14rem, 19rem); }
 }
 @media (min-width: 1120px) {
   .grade-produtos { grid-template-columns: repeat(3, minmax(0, 1fr)); }

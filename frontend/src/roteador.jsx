@@ -1,5 +1,6 @@
 import { createBrowserRouter, data, isRouteErrorResponse, Link, redirect, useRouteError } from 'react-router-dom';
 import { Catalogo, DetalheProduto } from './Catalogo.jsx';
+import { Carrinho } from './Carrinho.jsx';
 import { Clientes, FormCliente } from './Clientes.jsx';
 import { Layout } from './Layout.jsx';
 import { Listagem, colunasPedidos } from './Listagem.jsx';
@@ -22,14 +23,31 @@ const carregarCliente = carregarPorId(api.buscarCliente);
 function acaoFormulario(salvar, destino) {
   return async ({ request, params }) => {
     try {
-      await salvar(Object.fromEntries(await request.formData()), params.id);
-      return redirect(destino);
+      const retorno = await salvar(Object.fromEntries(await request.formData()), params.id);
+      if (typeof destino === 'function') return redirect(destino(retorno));
+      return destino ? redirect(destino) : retorno;
     } catch (erro) {
       if (!(erro instanceof ErroDados)) throw erro;
       return data({ erro: erro.message }, { status: 400 });
     }
   };
 }
+
+const acaoCarrinho = acaoFormulario(async ({ acao, produtoId, quantidade }) => {
+  if (acao === 'adicionar') {
+    await api.adicionarAoCarrinho(produtoId, quantidade);
+    return { mensagem: 'Adicionado ao carrinho.' };
+  }
+  if (acao === 'atualizar') {
+    await api.atualizarCarrinho(produtoId, quantidade);
+    return { mensagem: 'Quantidade atualizada.' };
+  }
+  if (acao === 'remover') {
+    await api.removerDoCarrinho(produtoId);
+    return { mensagem: 'Item removido.' };
+  }
+  throw new ErroDados('Operação de carrinho inválida.');
+});
 
 async function carregarResumo() {
   const [produtos, clientes, pedidos] = await Promise.all([
@@ -69,7 +87,9 @@ function NaoEncontrada() {
 export const roteador = createBrowserRouter([
   {
     path: '/',
+    loader: api.lerCarrinho,
     element: <Layout />,
+    errorElement: <main className="conteudo"><FalhaAoCarregar /></main>,
     hydrateFallbackElement: <main className="conteudo" role="status">Carregando…</main>,
     children: [
       { index: true, loader: carregarResumo, errorElement: <FalhaAoCarregar />, element: <VisaoGeral /> },
@@ -82,6 +102,7 @@ export const roteador = createBrowserRouter([
       { path: 'clientes', loader: api.listarClientes, errorElement: <FalhaAoCarregar />, element: <Clientes /> },
       { path: 'clientes/novo', action: acaoFormulario(api.salvarCliente, '/clientes'), element: <FormCliente /> },
       { path: 'clientes/:id/editar', loader: carregarCliente, action: acaoFormulario(api.salvarCliente, '/clientes'), errorElement: <FalhaAoCarregar />, element: <FormCliente /> },
+      { path: 'carrinho', loader: api.lerCarrinho, action: acaoCarrinho, errorElement: <FalhaAoCarregar />, element: <Carrinho /> },
       {
         path: 'pedidos',
         loader: api.listarPedidos,

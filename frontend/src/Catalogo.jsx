@@ -1,4 +1,5 @@
 import { Form, Link, useLoaderData, useSearchParams } from 'react-router-dom';
+import { AdicionarAoCarrinho } from './Carrinho.jsx';
 import { CabecalhoPagina, FotoProduto } from './componentes.jsx';
 import { formatarMoeda } from './servicos/dados.js';
 
@@ -84,6 +85,7 @@ export function DetalheProduto() {
           {produto.descricao && <p>{produto.descricao}</p>}
           <strong className="preco-detalhe">{formatarMoeda(produto.preco)}</strong>
           <p role="status">{produto.estoque ? produto.estoque + ' em estoque' : 'Produto esgotado'}</p>
+          {produto.estoque > 0 && <AdicionarAoCarrinho produto={produto} />}
         </div>
       </div>
     </section>
