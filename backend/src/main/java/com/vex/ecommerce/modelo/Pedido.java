@@ -4,6 +4,21 @@ import com.vex.ecommerce.excecao.EstoqueInsuficienteException;
 import com.vex.ecommerce.excecao.PagamentoRecusadoException;
 import com.vex.ecommerce.excecao.PedidoInvalidoException;
 import com.vex.ecommerce.modelo.pagamento.ProcessadorPagamento;
+import jakarta.persistence.CascadeType;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OneToMany;
+import jakarta.persistence.OrderBy;
+import jakarta.persistence.Table;
+import jakarta.persistence.Transient;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
@@ -12,13 +27,31 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
+@Entity
+@Table(name = "pedidos")
 public class Pedido {
 
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+    @Column(nullable = false, unique = true, updatable = false)
     private String numero;
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "cliente_id", nullable = false)
     private Cliente cliente;
+    @Column(name = "criado_em", nullable = false, updatable = false)
     private LocalDateTime data;
-    private final List<ItemPedido> itens = new ArrayList<>();
+    @OneToMany(mappedBy = "pedido", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OrderBy("id ASC")
+    private List<ItemPedido> itens = new ArrayList<>();
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 16)
+    private SituacaoPedido situacao = SituacaoPedido.ABERTO;
+    @Transient
     private ProcessadorPagamento formaPagamento;
+
+    protected Pedido() {
+    }
 
     public Pedido(String numero, Cliente cliente) {
         setNumero(numero);
@@ -46,6 +79,7 @@ public class Pedido {
         exigirPedidoEmAberto();
         ItemPedido item = new ItemPedido(produto, quantidade);
         produto.baixarEstoque(quantidade);
+        item.vincularAoPedido(this);
         itens.add(item);
     }
 
@@ -74,11 +108,12 @@ public class Pedido {
             throw new PagamentoRecusadoException(numero, pagamento.getDescricao(), total);
         }
         formaPagamento = pagamento;
+        situacao = SituacaoPedido.PAGO;
         return true;
     }
 
     private void exigirPedidoEmAberto() throws PedidoInvalidoException {
-        if (formaPagamento != null) {
+        if (situacao == SituacaoPedido.PAGO) {
             throw new PedidoInvalidoException(numero, "Este pedido já foi pago. Consulte o comprovante ou abra outro pedido.");
         }
     }
@@ -92,6 +127,10 @@ public class Pedido {
     }
 
     // Getters
+    public Long getId() {
+        return id;
+    }
+
     public String getNumero() {
         return numero;
     }
@@ -113,7 +152,7 @@ public class Pedido {
     }
 
     public SituacaoPedido getSituacao() {
-        return formaPagamento == null ? SituacaoPedido.ABERTO : SituacaoPedido.PAGO;
+        return situacao;
     }
 
     @Override

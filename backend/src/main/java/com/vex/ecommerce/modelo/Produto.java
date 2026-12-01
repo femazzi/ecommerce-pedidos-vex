@@ -3,17 +3,37 @@
 package com.vex.ecommerce.modelo;
 
 import com.vex.ecommerce.excecao.EstoqueInsuficienteException;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
 
 import java.math.BigDecimal;
 
+@Entity
+@Table(name = "produtos")
 public class Produto {
 
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+    @Column(nullable = false, unique = true, updatable = false)
     private String codigo;
+    @Column(nullable = false)
     private String nome;
+    @Column(nullable = false)
     private String descricao;
+    @Column(nullable = false, columnDefinition = "numeric")
     private BigDecimal preco;
+    @Column(name = "estoque", nullable = false)
     private int quantidadeEmEstoque;
+    @Column(nullable = false)
     private boolean ativo;
+
+    protected Produto() {
+    }
 
     // Construtor
     public Produto(String codigo, String nome, BigDecimal preco, int quantidadeEmEstoque) {
@@ -55,6 +75,10 @@ public class Produto {
     }
 
     // Getters e Setters (sem setter para o atributo 'codigo')
+    public Long getId() {
+        return id;
+    }
+
     public String getCodigo() {
         return codigo;
     }

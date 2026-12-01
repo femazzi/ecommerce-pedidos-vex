@@ -1,9 +1,17 @@
 package com.vex.ecommerce.modelo;
 
+import jakarta.persistence.Column;
+import jakarta.persistence.MappedSuperclass;
+
+@MappedSuperclass
 public abstract class Pessoa {
 
+    @Column(nullable = false)
     private String nome;
     private String documento;
+
+    protected Pessoa() {
+    }
 
     protected Pessoa(String nome, String documento) {
         setNome(nome);
