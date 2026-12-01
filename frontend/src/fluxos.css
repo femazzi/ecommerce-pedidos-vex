@@ -1,6 +1,16 @@
 .descricao-pagina { margin: .35rem 0 0; }
 .acoes { display: flex; flex-wrap: wrap; align-items: center; gap: .65rem; }
 .acoes-tabela { flex-wrap: nowrap; }
+.btn-outline-secondary {
+  --bs-btn-color: #4f4753;
+  --bs-btn-border-color: #746b74;
+  --bs-btn-hover-color: #fffdf9;
+  --bs-btn-hover-bg: #4f4753;
+  --bs-btn-hover-border-color: #4f4753;
+  --bs-btn-active-color: #fffdf9;
+  --bs-btn-active-bg: #4f4753;
+  --bs-btn-active-border-color: #4f4753;
+}
 .caixa { padding: clamp(1rem, 2vw, 1.4rem); }
 .formulario { display: grid; gap: 1.05rem; max-width: 51rem; }
 .grade-formulario { display: grid; gap: 1rem; }
@@ -91,6 +101,8 @@
 .linha-tempo li[aria-current="step"]::before { background: var(--vex-acao); }
 .linha-tempo time { color: var(--vex-suave); font-size: .88rem; }
 @media (max-width: 520px) {
+  .barra { gap: .55rem; }
+  .modo-demonstracao { font-size: .75rem; }
   .barra-carrinho-texto { display: none; }
 }
 @media (min-width: 540px) {
