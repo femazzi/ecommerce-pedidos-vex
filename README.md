@@ -314,6 +314,16 @@ persistência](docs/a12-persistencia-jdbc.md).
 
 ---
 
+## Decisões da Aula 13
+
+Os quatro DAOs JDBC implementam o contrato `Repositorio`. Produtos saem
+do catálogo por inativação. Clientes com pedidos e pedidos pagos ficam
+protegidos. A exclusão de um pedido aberto remove seus itens em cascata.
+A finalização grava pedido, itens e baixa de estoque na mesma transação.
+Veja as [políticas, os testes e a migração do banco](docs/a13-crud-transacional.md).
+
+---
+
 ## Licença MIT
 
 Projeto **acadêmico**, desenvolvido para fins educacionais na **Faculdade de Tecnologia SENAI "Antonio Adolpho Lobbe"**.
@@ -322,4 +332,4 @@ Projeto **acadêmico**, desenvolvido para fins educacionais na **Faculdade de Te
 
 ## Status do Projeto
 
-**Em desenvolvimento — Aula 12**
+**Em desenvolvimento — Aula 13**
