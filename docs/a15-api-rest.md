@@ -42,4 +42,8 @@ O erro tem `status`, `erro`, `mensagem`, `caminho`, `instante` em UTC e `campos`
 
 O [workflow](../.github/workflows/ci.yml) roda em pushes e pull requests. Os dois jobs verificam Java com PostgreSQL efêmero e React com Chromium. A execução de teste usa credenciais exclusivas do banco descartável do runner.
 
+- A execução de referência passou com Java, PostgreSQL e React. [CI de referência](https://github.com/femazzi/ecommerce-pedidos-vex/actions/runs/46780384600)
+- A branch `test/a15-evidencia-ci` mudou a asserção do total do carrinho em um centavo. O job de React falhou em `npm test`. [Falha controlada](https://github.com/femazzi/ecommerce-pedidos-vex/actions/runs/46780527288)
+- A asserção do total foi restaurada. A repetição do pipeline também revelou que o teste de exclusão podia sair do formulário antes de a navegação da ação terminar. O teste agora aguarda o retorno à lista de produtos antes de abrir o catálogo. [Histórico da recuperação](https://github.com/femazzi/ecommerce-pedidos-vex/actions?query=branch%3Atest%2Fa15-evidencia-ci) · [Checks da Aula 15](https://github.com/femazzi/ecommerce-pedidos-vex/pull/16/checks)
+
 Referências para a validação e os testes de navegador. [Spring MVC](https://docs.spring.io/spring-framework/reference/6.2/web/webmvc/mvc-controller/ann-validation.html) · [Playwright no CI](https://playwright.dev/docs/ci)
