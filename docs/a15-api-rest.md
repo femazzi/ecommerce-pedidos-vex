@@ -29,3 +29,17 @@ O banco usa as situações `ABERTO` e `PAGO`. O adaptador React deverá mapear `
 | `500` | Falha interna com mensagem pública genérica. |
 
 O erro tem `status`, `erro`, `mensagem`, `caminho`, `instante` em UTC e `campos` quando há erros de validação de formulário.
+
+## Executar e conferir
+
+1. Em um PostgreSQL novo, aplique `backend/src/main/resources/schema.sql`. Se o banco já está na A14, aplique `backend/src/main/resources/migracao-a15.sql` para acrescentar método e comprovante de pagamento. Pedidos pagos anteriores podem manter esses campos nulos.
+2. Configure `VEX_DB_URL`, `VEX_DB_USUARIO` e `VEX_DB_SENHA` conforme o [guia da Aula 14](a14-migracao-spring.md). Em `backend`, execute `mvn spring-boot:run`.
+3. Importe a [coleção Postman](Vex-A15.postman_collection.json). Execute as pastas em ordem no Collection Runner. A coleção gera identificadores de teste e verifica os códigos HTTP. Use um banco de demonstração.
+4. Nos testes Java, configure `VEX_TEST_DB_URL`, `VEX_TEST_DB_USUARIO` e `VEX_TEST_DB_SENHA` e execute `mvn -B verify`. O teste HTTP com PostgreSQL verifica a precisão do valor, o rollback na recusa, a baixa única do estoque e o comprovante gravado.
+5. No frontend, execute `npm ci`, `npm run lint`, `npm run format:check`, `npm test`, `npm run build`, `npx playwright install chromium` e `npm run test:e2e`.
+
+## Integração contínua
+
+O [workflow](../.github/workflows/ci.yml) roda em pushes e pull requests. Os dois jobs verificam Java com PostgreSQL efêmero e React com Chromium. A execução de teste usa credenciais exclusivas do banco descartável do runner.
+
+Referências para a validação e os testes de navegador. [Spring MVC](https://docs.spring.io/spring-framework/reference/6.2/web/webmvc/mvc-controller/ann-validation.html) · [Playwright no CI](https://playwright.dev/docs/ci)

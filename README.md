@@ -334,6 +334,16 @@ Veja como [iniciar, testar e conferir o registro da migração](docs/a14-migraca
 
 ---
 
+## Decisões da Aula 15
+
+A API REST expõe produtos, clientes, pedidos e itens em JSON, com DTOs
+validados e respostas de erro padronizadas. O pagamento simulado confirma
+o pedido, baixa o estoque e grava o comprovante em uma transação.
+O pipeline verifica Java com PostgreSQL e React com Playwright.
+Consulte o [contrato e o roteiro de teste da API](docs/a15-api-rest.md).
+
+---
+
 ## Frontend
 
 O React oferece catálogo navegável, gestão de produtos e clientes,
@@ -351,4 +361,4 @@ Projeto **acadêmico**, desenvolvido para fins educacionais na **Faculdade de Te
 
 ## Status do Projeto
 
-**Em desenvolvimento — Aula 14**
+**Em desenvolvimento — Aula 15**
