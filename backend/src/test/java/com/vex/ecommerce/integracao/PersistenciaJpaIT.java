@@ -17,10 +17,13 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
+import org.springframework.test.web.servlet.MockMvc;
 
 import java.math.BigDecimal;
 import java.sql.DriverManager;
@@ -34,8 +37,16 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.NONE)
+@SpringBootTest
+@AutoConfigureMockMvc
 @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_CLASS)
 @EnabledIfEnvironmentVariable(named = "VEX_TEST_DB_URL", matches = "\\S+")
 class PersistenciaJpaIT {
@@ -49,13 +60,16 @@ class PersistenciaJpaIT {
     private final ServicoCliente clientes;
     private final ServicoPedido pedidos;
     private final JdbcTemplate banco;
+    private final MockMvc http;
 
     @Autowired
-    PersistenciaJpaIT(ServicoProduto produtos, ServicoCliente clientes, ServicoPedido pedidos, JdbcTemplate banco) {
+    PersistenciaJpaIT(ServicoProduto produtos, ServicoCliente clientes, ServicoPedido pedidos,
+                     JdbcTemplate banco, MockMvc http) {
         this.produtos = produtos;
         this.clientes = clientes;
         this.pedidos = pedidos;
         this.banco = banco;
+        this.http = http;
     }
 
     @DynamicPropertySource
@@ -82,6 +96,67 @@ class PersistenciaJpaIT {
              var comando = conexao.createStatement()) {
             comando.execute(sql);
         }
+    }
+
+    @Test
+    void apiValidaEntradaEProtegeEstoqueEIdentificadores() throws Exception {
+        String cadastro = """
+                {"codigo":"HTTP","nome":"Mouse","preco":30.907,"estoque":5}
+                """;
+        http.perform(post("/api/produtos").contentType(MediaType.APPLICATION_JSON).content("{}"))
+                .andExpect(status().isBadRequest()).andExpect(jsonPath("$.campos.codigo").exists());
+        http.perform(post("/api/produtos").contentType(MediaType.APPLICATION_JSON).content("{"))
+                .andExpect(status().isBadRequest()).andExpect(jsonPath("$.erro").value("FORMATO_INVALIDO"));
+        http.perform(post("/api/produtos").contentType(MediaType.APPLICATION_JSON)
+                        .content(cadastro.replace(":5", ":5.9")))
+                .andExpect(status().isBadRequest());
+        http.perform(post("/api/produtos").contentType(MediaType.APPLICATION_JSON).content(cadastro))
+                .andExpect(status().isCreated()).andExpect(header().string("Location", "http://localhost/api/produtos/1"))
+                .andExpect(jsonPath("$.preco").value(30.907));
+        http.perform(post("/api/produtos").contentType(MediaType.APPLICATION_JSON).content(cadastro))
+                .andExpect(status().isConflict()).andExpect(jsonPath("$.caminho").value("/api/produtos"));
+        http.perform(put("/api/produtos/1/estoque").contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"estoqueEsperado\":2,\"estoque\":3}"))
+                .andExpect(status().isConflict());
+        http.perform(get("/api/produtos")).andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].estoque").value(5));
+        http.perform(delete("/api/produtos/1")).andExpect(status().isNoContent());
+        http.perform(get("/api/produtos/1")).andExpect(status().isNotFound());
+        http.perform(get("/api/produtos/0")).andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void apiMantemEstoqueEPrecoAposRecusaEPersisteComprovanteAposAprovacao() throws Exception {
+        long produto = produto("HTTP-PG", 5);
+        http.perform(post("/api/clientes").contentType(MediaType.APPLICATION_JSON).content("""
+                {"nome":"Ana Costa","cpf":"529.982.247-25","email":"ana@example.com",
+                 "telefone":"16999999999","endereco":"Rua Um, 45"}
+                """)).andExpect(status().isCreated()).andExpect(jsonPath("$.cpf").value("52998224725"));
+        http.perform(post("/api/pedidos").contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"numero\":\"HTTP-1\",\"clienteId\":1}"))
+                .andExpect(status().isCreated()).andExpect(jsonPath("$.situacao").value("ABERTO"));
+        http.perform(post("/api/pedidos/1/itens").contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"produtoId\":" + produto + ",\"quantidade\":2}"))
+                .andExpect(status().isCreated()).andExpect(jsonPath("$.subtotal").value(61.814));
+        produtos.atualizar(produto, "Mouse", "Sem fio", BigDecimal.TEN);
+        http.perform(put("/api/pedidos/1/itens/1").contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"quantidade\":3}"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.subtotal").value(92.721));
+        http.perform(post("/api/pedidos/1/pagamentos").contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"metodo\":\"PIX\",\"resultado\":\"RECUSADO\"}"))
+                .andExpect(status().isConflict());
+        assertEquals(5, estoque(produto));
+        http.perform(get("/api/pedidos/1")).andExpect(jsonPath("$.situacao").value("ABERTO"));
+        String aprovado = "{\"metodo\":\"PIX\",\"resultado\":\"APROVADO\"}";
+        http.perform(post("/api/pedidos/1/pagamentos").contentType(MediaType.APPLICATION_JSON).content(aprovado))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.situacao").value("PAGO"));
+        assertEquals(2, estoque(produto));
+        http.perform(get("/api/pedidos")).andExpect(status().isOk()).andExpect(jsonPath("$[0].comprovante").isString())
+                .andExpect(jsonPath("$[0].metodoPagamento").value("PIX")).andExpect(jsonPath("$[0].total").value(92.721));
+        http.perform(post("/api/pedidos/1/pagamentos").contentType(MediaType.APPLICATION_JSON).content(aprovado))
+                .andExpect(status().isConflict());
+        assertEquals(2, estoque(produto));
+        http.perform(delete("/api/clientes/1")).andExpect(status().isConflict());
     }
 
     @Test

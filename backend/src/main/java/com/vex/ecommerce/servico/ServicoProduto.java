@@ -1,6 +1,7 @@
 package com.vex.ecommerce.servico;
 
 import com.vex.ecommerce.excecao.CadastroDuplicadoException;
+import com.vex.ecommerce.excecao.ConflitoDeEstadoException;
 import com.vex.ecommerce.modelo.Produto;
 import com.vex.ecommerce.persistencia.ProdutoRepository;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -8,6 +9,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.util.List;
 import java.util.NoSuchElementException;
 import java.util.Optional;
 
@@ -37,6 +39,11 @@ public class ServicoProduto {
         return produtos.findByIdAndAtivoTrue(id);
     }
 
+    @Transactional(readOnly = true)
+    public List<Produto> listar() {
+        return produtos.findAllByAtivoTrueOrderById();
+    }
+
     public void atualizar(long id, String nome, String descricao, BigDecimal preco) {
         Produto produto = produtoParaAlterar(id);
         produto.setNome(nome);
@@ -50,7 +57,7 @@ public class ServicoProduto {
         }
         Produto produto = produtoParaAlterar(id);
         if (produto.getQuantidadeEmEstoque() != estoqueEsperado) {
-            throw new IllegalStateException("O estoque mudou. Consulte o saldo atual antes de ajustar.");
+            throw new ConflitoDeEstadoException("O estoque mudou. Consulte o saldo atual antes de ajustar.");
         }
         produto.setQuantidadeEmEstoque(novoEstoque);
     }

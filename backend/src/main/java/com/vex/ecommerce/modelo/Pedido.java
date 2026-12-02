@@ -52,6 +52,12 @@ public class Pedido {
     @Transient
     private ProcessadorPagamento formaPagamento;
 
+    @Column(name = "metodo_pagamento")
+    private String metodoPagamento;
+
+    @Column(name = "comprovante")
+    private String comprovante;
+
     protected Pedido() {
     }
 
@@ -146,6 +152,8 @@ public class Pedido {
             throw new PagamentoRecusadoException(numero, pagamento.getDescricao(), total);
         }
         formaPagamento = pagamento;
+        metodoPagamento = pagamento.getDescricao();
+        comprovante = pagamento.getComprovante();
         situacao = SituacaoPedido.PAGO;
         return true;
     }
@@ -187,6 +195,14 @@ public class Pedido {
 
     public ProcessadorPagamento getFormaPagamento() {
         return formaPagamento;
+    }
+
+    public String getMetodoPagamento() {
+        return metodoPagamento;
+    }
+
+    public String getComprovante() {
+        return comprovante;
     }
 
     public SituacaoPedido getSituacao() {
