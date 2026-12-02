@@ -1,4 +1,4 @@
-import { Form, Link, useActionData, useLoaderData, useNavigation } from 'react-router-dom';
+import { Form, Link, useActionData, useLoaderData, useNavigation, useSearchParams } from 'react-router-dom';
 import { colunasProdutos, TabelaRegistros } from './Listagem.jsx';
 import { AvisoFormulario, CabecalhoPagina } from './componentes.jsx';
 
@@ -29,7 +29,10 @@ const colunas = [
 ];
 
 export function Produtos() {
-  const registros = useLoaderData();
+  const produtos = useLoaderData();
+  const [filtros] = useSearchParams();
+  const semEstoque = filtros.get('estoque') === 'zerado';
+  const registros = semEstoque ? produtos.filter((produto) => produto.estoque === 0) : produtos;
   return (
     <section>
       <CabecalhoPagina titulo="Produtos" descricao="Cadastro, preços e estoque da loja.">
@@ -38,9 +41,17 @@ export function Produtos() {
         </Link>
       </CabecalhoPagina>
       <div className="painel">
+        {semEstoque && (
+          <header className="painel-cabecalho">
+            <h2>Produtos sem estoque</h2>
+            <Link className="link-painel" to="/produtos">
+              Limpar filtro
+            </Link>
+          </header>
+        )}
         <TabelaRegistros
           titulo="Produtos cadastrados"
-          mensagem="Nenhum produto cadastrado."
+          mensagem={semEstoque ? 'Nenhum produto sem estoque.' : 'Nenhum produto cadastrado.'}
           colunas={colunas}
           registros={registros}
         />

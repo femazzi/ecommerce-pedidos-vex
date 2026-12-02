@@ -11,6 +11,17 @@ async function auditarAcessibilidade(page, rota) {
   ).toEqual([]);
 }
 
+test('abre os filtros de operação pela visão geral', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('link', { name: /Pedidos pendentes/ }).click();
+  await expect(page.getByLabel('Situação')).toHaveValue('PENDENTE');
+  await page.goto('/');
+  await page.getByRole('link', { name: /Produtos sem estoque/ }).click();
+  await expect(page.getByRole('heading', { name: 'Produtos sem estoque' })).toBeVisible();
+  await page.getByRole('link', { name: 'Limpar filtro' }).click();
+  await expect(page.getByRole('heading', { name: 'Produtos sem estoque' })).toHaveCount(0);
+});
+
 test('filtra o catálogo e cadastra, edita e inativa um produto', async ({ page }) => {
   await page.goto('/catalogo');
   for (const [largura, colunas] of [

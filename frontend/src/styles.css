@@ -139,7 +139,17 @@ a:focus-visible, button:focus-visible, main:focus-visible, .table-responsive:foc
 
 .btn-vex i, .link-painel i { margin-left: .35rem; }
 .painel { min-width: 0; border: 1px solid var(--vex-linha); border-radius: .75rem; background: var(--vex-papel); }
-.visao-geral { display: grid; gap: 1rem; align-items: start; }
+.visao-geral { display: grid; gap: 1.25rem; min-width: 0; }
+.vitrine { display: grid; overflow: hidden; border: 1px solid var(--vex-linha); border-radius: .75rem; background: #f2e3d2; }
+.vitrine-texto { align-self: center; padding: clamp(1.25rem, 4vw, 3.25rem); }
+.vitrine-texto p { margin: .55rem 0 1.15rem; color: var(--vex-suave); }
+.vitrine img { display: block; width: 100%; height: clamp(10rem, 26vw, 15rem); object-fit: cover; object-position: center 53%; }
+.atalhos-loja { display: grid; border-block: 1px solid var(--vex-linha); }
+.atalhos-loja a { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: .65rem; min-height: 3.4rem; padding: .6rem .72rem; color: var(--vex-tinta); font-size: .88rem; text-decoration: none; }
+.atalhos-loja a + a { border-top: 1px solid var(--vex-linha); }
+.atalhos-loja a:hover { background: var(--vex-papel); text-decoration: underline; }
+.atalhos-loja i { color: var(--vex-acao); }
+.atalhos-loja strong { margin-right: .28rem; font-variant-numeric: tabular-nums; }
 .painel-cabecalho { display: flex; align-items: center; justify-content: space-between; gap: .75rem; padding: 1rem 1.15rem; }
 .mensagem { padding: 1rem 1.15rem; margin: 0; }
 
@@ -154,22 +164,15 @@ a:focus-visible, button:focus-visible, main:focus-visible, .table-responsive:foc
 
 .situacao { display: inline-block; padding: .22rem .53rem; border-radius: .3rem; color: #69400e; background: #fae7c6; font-size: .78rem; font-weight: 650; white-space: nowrap; }
 .situacao-pago { color: #28543b; background: #e3eee1; }
-.painel-catalogo img { display: block; width: 100%; height: auto; max-height: 14rem; object-fit: cover; border-radius: .7rem .7rem 0 0; }
-.catalogo-conteudo { padding: 1rem 1.15rem; }
-.catalogo-conteudo p, .linha-clientes p { margin: .28rem 0 .7rem; font-size: .9rem; }
 .link-painel { color: var(--vex-acao); font-weight: 650; font-size: .86rem; text-underline-offset: .2em; }
 .link-painel:hover { color: var(--vex-tinta); }
 
-.linha-clientes { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: .75rem; padding: .95rem 0; border-top: 1px solid var(--vex-linha); }
-.linha-clientes p { margin-bottom: 0; }
-.simbolo-clientes { display: grid; place-items: center; width: 2.35rem; height: 2.35rem; color: var(--vex-acao); background: #f2e3d2; border-radius: .4rem; }
-
 @media (min-width: 760px) {
   .conteudo h1 { font-size: 2.6rem; }
-  .visao-geral { grid-template: "pedidos catalogo" auto "clientes catalogo" auto / minmax(0, 1.85fr) minmax(0, 1fr); align-items: start; }
-  .painel-pedidos { grid-area: pedidos; }
-  .painel-catalogo { grid-area: catalogo; }
-  .linha-clientes { grid-area: clientes; }
+  .vitrine { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .vitrine img { height: 100%; min-height: 14rem; max-height: 18rem; }
+  .atalhos-loja { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .atalhos-loja a + a { border-top: 0; border-left: 1px solid var(--vex-linha); }
 }
 
 @media (min-width: 980px) {
@@ -187,6 +190,4 @@ a:focus-visible, button:focus-visible, main:focus-visible, .table-responsive:foc
   .cabecalho-pagina { margin-bottom: 1rem; }
   .tabela td, .tabela th { padding-inline: .65rem; }
   .tabela :is(th, td):first-child { padding-left: .75rem; }
-  .linha-clientes { grid-template-columns: auto 1fr; }
-  .linha-clientes > a { grid-column: 2; }
 }
