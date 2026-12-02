@@ -1,0 +1,7 @@
+BEGIN;
+
+ALTER TABLE pedidos
+    ADD COLUMN IF NOT EXISTS metodo_pagamento TEXT,
+    ADD COLUMN IF NOT EXISTS comprovante TEXT;
+
+COMMIT;
