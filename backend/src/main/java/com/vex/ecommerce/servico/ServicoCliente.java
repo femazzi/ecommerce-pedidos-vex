@@ -1,13 +1,16 @@
 package com.vex.ecommerce.servico;
 
 import com.vex.ecommerce.excecao.CadastroDuplicadoException;
+import com.vex.ecommerce.excecao.ConflitoDeEstadoException;
 import com.vex.ecommerce.modelo.Cliente;
 import com.vex.ecommerce.persistencia.ClienteRepository;
 import com.vex.ecommerce.persistencia.PedidoRepository;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
 import java.util.NoSuchElementException;
 import java.util.Optional;
 
@@ -37,6 +40,11 @@ public class ServicoCliente {
         return clientes.findById(id);
     }
 
+    @Transactional(readOnly = true)
+    public List<Cliente> listar() {
+        return clientes.findAll(Sort.by("id"));
+    }
+
     public void atualizar(long id, String nome, String email, String telefone, String endereco) {
         Cliente cliente = exigirCliente(id);
         cliente.setNome(nome);
@@ -48,13 +56,13 @@ public class ServicoCliente {
     public void excluir(long id) {
         Cliente cliente = exigirCliente(id);
         if (pedidos.existsByClienteId(id)) {
-            throw new IllegalStateException("O cliente " + id + " possui pedidos e não pode ser excluído.");
+            throw new ConflitoDeEstadoException("O cliente " + id + " possui pedidos e não pode ser excluído.");
         }
         try {
             clientes.delete(cliente);
             clientes.flush();
         } catch (DataIntegrityViolationException erro) {
-            throw new IllegalStateException("O cliente " + id + " possui pedidos e não pode ser excluído.", erro);
+            throw new ConflitoDeEstadoException("O cliente " + id + " possui pedidos e não pode ser excluído.", erro);
         }
     }
 

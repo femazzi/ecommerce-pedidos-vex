@@ -50,6 +50,7 @@ test('filtra o catálogo e cadastra, edita e inativa um produto', async ({ page 
   await expect(page.getByRole('row', { name: /Hub de mesa/ })).toBeVisible();
   await page.getByRole('link', { name: 'Excluir Hub de mesa' }).click();
   await page.getByRole('button', { name: 'Confirmar exclusão' }).click();
+  await expect(page).toHaveURL('/produtos');
   await expect(page.getByRole('row', { name: /Hub de mesa/ })).toHaveCount(0);
 
   await page.goto('/catalogo');

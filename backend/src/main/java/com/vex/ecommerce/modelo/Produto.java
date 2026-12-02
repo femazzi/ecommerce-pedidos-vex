@@ -3,6 +3,7 @@
 package com.vex.ecommerce.modelo;
 
 import com.vex.ecommerce.excecao.EstoqueInsuficienteException;
+import com.vex.ecommerce.excecao.ConflitoDeEstadoException;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -71,7 +72,7 @@ public class Produto {
             throw new IllegalArgumentException("Quantidade deve ser positiva: " + quantidade);
         }
         if (!ativo) {
-            throw new IllegalStateException("Produto inativo. Escolha outro produto.");
+            throw new ConflitoDeEstadoException("Produto inativo. Escolha outro produto.");
         }
         if (quantidade > quantidadeEmEstoque) {
             throw new EstoqueInsuficienteException(codigo, quantidade, quantidadeEmEstoque);
