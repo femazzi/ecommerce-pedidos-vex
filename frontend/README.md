@@ -35,8 +35,11 @@ API usa armazenamento separado do modo simulado.
 | **Checkout** | Selecione cliente, endereço e pagamento. O seletor de simulação permite testar aprovação, recusa e pendência. |
 | **Pedidos** | Filtre por situação e abra os detalhes. |
 
-O modo API já consulta pedidos. Checkout e movimentação de pedidos estão
-disponíveis na demonstração até a integração desses fluxos.
+No modo API, a recusa preserva o carrinho e o estoque. O pagamento
+pendente abre um pedido sem reserva. A confirmação confere o estoque,
+registra o comprovante e baixa as unidades uma única vez. Cancelar um
+pedido pendente preserva o saldo existente. Envio e entrega aparecem na
+linha do tempo após recarregar a página.
 
 ## Testar
 

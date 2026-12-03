@@ -24,9 +24,16 @@ CREATE TABLE pedidos (
     numero TEXT NOT NULL UNIQUE CHECK (btrim(numero) <> ''),
     cliente_id BIGINT NOT NULL REFERENCES clientes(id) ON DELETE RESTRICT,
     criado_em TIMESTAMP NOT NULL,
-    situacao VARCHAR(16) NOT NULL CHECK (situacao IN ('ABERTO', 'PAGO')),
+    situacao VARCHAR(16) NOT NULL CHECK (situacao IN ('ABERTO', 'PAGO', 'ENVIADO', 'ENTREGUE', 'CANCELADO')),
     metodo_pagamento TEXT,
-    comprovante TEXT
+    comprovante TEXT,
+    endereco_entrega TEXT,
+    cep_entrega VARCHAR(8) CHECK (cep_entrega ~ '^[0-9]{8}$'),
+    assinatura_checkout TEXT,
+    pago_em TIMESTAMP,
+    enviado_em TIMESTAMP,
+    entregue_em TIMESTAMP,
+    cancelado_em TIMESTAMP
 );
 
 CREATE TABLE itens_pedido (

@@ -1,17 +1,27 @@
 import { ErroDados } from './dados.js';
+import { arredondarCentavos, lerDecimal, somarDecimais } from './moeda.js';
 
 export function resumirCarrinho(dados) {
+  let totalExato = { unidades: 0n, divisor: 1n };
   const itens = dados.carrinho.map(({ produtoId, quantidade }) => {
     const produto = dados.produtos.find((item) => item.id === produtoId);
     const disponivel = Boolean(produto?.ativo && produto.estoque >= quantidade);
-    return { produtoId, quantidade, produto, disponivel, subtotal: (produto?.preco ?? 0) * quantidade };
+    const valor =
+      produto?.precoExato == null
+        ? { unidades: BigInt(produto?.preco ?? 0), divisor: 100n }
+        : lerDecimal(produto.precoExato);
+    const subtotalExato = { ...valor, unidades: valor.unidades * BigInt(quantidade) };
+    totalExato = somarDecimais(totalExato, subtotalExato);
+    return { produtoId, quantidade, produto, disponivel, subtotal: arredondarCentavos(subtotalExato) };
   });
-  const total = itens.reduce((valor, item) => valor + item.subtotal, 0);
+  const total = arredondarCentavos(totalExato);
   return {
     itens,
     quantidade: itens.reduce((soma, item) => soma + item.quantidade, 0),
     total,
-    revisao: JSON.stringify(itens.map((item) => [item.produtoId, item.quantidade, item.produto?.preco])),
+    revisao: JSON.stringify(
+      itens.map((item) => [item.produtoId, item.quantidade, item.produto?.precoExato ?? item.produto?.preco]),
+    ),
     apto: itens.length > 0 && itens.every((item) => item.disponivel) && Number.isSafeInteger(total),
   };
 }

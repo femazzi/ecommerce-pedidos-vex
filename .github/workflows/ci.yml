@@ -41,6 +41,33 @@ jobs:
           cache-dependency-path: backend/pom.xml
       - run: mvn -B verify
         working-directory: backend
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+        working-directory: frontend
+      - run: npx playwright install --with-deps chromium
+        working-directory: frontend
+      - name: Testar React com Spring Boot e PostgreSQL
+        env:
+          VEX_POSTGRES_CONTAINER: ${{ job.services.postgres.id }}
+          VEX_DB_URL: jdbc:postgresql://localhost:5432/vex_test
+          VEX_DB_USUARIO: vex_test
+          VEX_DB_SENHA: vex_ci
+          SERVER_ADDRESS: 127.0.0.1
+          VEX_API_PROXY: http://127.0.0.1:8080
+        run: |
+          docker exec -i "$VEX_POSTGRES_CONTAINER" psql -q -v ON_ERROR_STOP=1 -U vex_test -d vex_test < backend/src/main/resources/schema.sql
+          java -jar backend/target/ecommerce-pedidos-vex-1.0-SNAPSHOT.jar > "$RUNNER_TEMP/vex-api.log" 2>&1 &
+          api_pid=$!
+          trap 'kill "$api_pid" 2>/dev/null || true' EXIT
+          if ! curl --fail --silent --retry 30 --retry-delay 1 --retry-connrefused "$VEX_API_PROXY/api/produtos"; then
+            cat "$RUNNER_TEMP/vex-api.log"
+            exit 1
+          fi
+          npm --prefix frontend run test:e2e
 
   frontend:
     name: React e Playwright

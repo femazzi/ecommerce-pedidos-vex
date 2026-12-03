@@ -59,12 +59,13 @@ const acaoCarrinho = acaoFormulario(async ({ acao, produtoId, quantidade }) => {
 });
 
 async function carregarCheckout() {
+  const pedido = await api.recuperarCompra?.();
+  if (pedido) return redirect('/pedidos/' + pedido.id + '?compra=registrada');
   const [carrinho, clientes] = await Promise.all([api.lerCarrinho(), api.listarClientes()]);
   return { carrinho, clientes };
 }
 
 const atualizarPedido = acaoFormulario(async ({ situacao }, id) => {
-  if (api.comCheckout === false) throw new ErroDados('O acompanhamento está disponível para consulta.');
   await api.atualizarSituacaoPedido(id, situacao);
   return { mensagem: 'Situação atualizada.' };
 });
@@ -193,10 +194,7 @@ export const roteador = createBrowserRouter([
         path: 'checkout',
         loader: carregarCheckout,
         action: acaoFormulario(
-          api.finalizarCompra ??
-            (() => {
-              throw new ErroDados('O checkout ainda não está disponível.');
-            }),
+          api.finalizarCompra,
           (pedido) => '/pedidos/' + pedido.id + '?compra=registrada',
         ),
         errorElement: <FalhaAoCarregar />,

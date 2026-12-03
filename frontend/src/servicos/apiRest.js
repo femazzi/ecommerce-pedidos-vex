@@ -1,19 +1,22 @@
 import { definirQuantidade, resumirCarrinho } from './carrinho.js';
 import { converterPreco, ErroDados, validarCliente } from './dados.js';
+import { obterEndereco, rotulosPagamento } from './pedidos.js';
+import { arredondarCentavos, lerDecimal } from './moeda.js';
 
 const chaveCarrinho = 'vex-carrinho-api-v1';
+const chaveTentativa = 'vex-checkout-api-v1';
 const imagens = new Map([
   ['TEC-001', 'produto-teclado.jpg'],
   ['MOU-002', 'produto-mouse.jpg'],
   ['FON-003', 'produto-fone.jpg'],
 ]);
 
-const emCentavos = (valor) => Math.round(Number(valor) * 100);
+const emCentavos = (valor) => arredondarCentavos(lerDecimal(valor));
 
 function produtoDaApi(produto) {
   return {
     ...produto,
-    preco: emCentavos(produto.preco),
+    preco: emCentavos(produto.precoExato),
     ativo: true,
     imagem: imagens.get(produto.codigo),
   };
@@ -27,12 +30,15 @@ function pedidoDaApi(pedido) {
     situacao,
     data: pedido.criadoEm,
     pagamento: pedido.metodoPagamento === 'CARTAO_CREDITO' ? 'CARTAO' : pedido.metodoPagamento,
-    historico: [{ situacao, data: pedido.criadoEm }],
-    total: emCentavos(pedido.total),
+    historico: pedido.historico.map((evento) => ({
+      ...evento,
+      situacao: evento.situacao === 'ABERTO' ? 'PENDENTE' : evento.situacao,
+    })),
+    total: emCentavos(pedido.totalExato),
     itens: pedido.itens.map((item) => ({
       ...item,
-      preco: emCentavos(item.precoUnitario),
-      subtotal: emCentavos(item.subtotal),
+      preco: emCentavos(item.precoUnitarioExato),
+      subtotal: emCentavos(item.subtotalExato),
     })),
   };
 }
@@ -72,18 +78,33 @@ export function criarApiRest(rede = globalThis.fetch, armazenamento = globalThis
   const gravarItens = (itens) => armazenamento.setItem(chaveCarrinho, JSON.stringify(itens));
   const carregarCarrinho = async () => ({ produtos: await listarProdutos(), carrinho: lerItens() });
 
-  async function alterarCarrinho(alterar) {
-    const executar = async () => {
-      const dados = await carregarCarrinho();
-      alterar(dados);
-      gravarItens(dados.carrinho);
-    };
+  function comTrava(executar) {
     const travas = globalThis.navigator?.locks;
     return travas ? travas.request(chaveCarrinho, executar) : executar();
   }
 
+  function alterarCarrinho(alterar) {
+    return comTrava(async () => {
+      const dados = await carregarCarrinho();
+      alterar(dados);
+      gravarItens(dados.carrinho);
+    });
+  }
+
+  function confirmarCompra(pedido, tentativa) {
+    if (JSON.stringify(lerItens()) === tentativa.itens) gravarItens([]);
+    armazenamento.removeItem(chaveTentativa);
+    return pedidoDaApi(pedido);
+  }
+
+  async function recuperarCompra() {
+    const tentativa = JSON.parse(armazenamento.getItem(chaveTentativa) ?? 'null');
+    if (!tentativa) return;
+    const pedido = await consultar('/pedidos/checkout/' + tentativa.id);
+    if (pedido) return confirmarCompra(pedido, tentativa);
+  }
+
   return {
-    comCheckout: false,
     listarProdutos,
     async buscarProduto(id) {
       const produto = await consultar('/produtos/' + id);
@@ -134,6 +155,52 @@ export function criarApiRest(rede = globalThis.fetch, armazenamento = globalThis
     async buscarPedido(id) {
       const pedido = await consultar('/pedidos/' + id);
       return pedido && pedidoDaApi(pedido);
+    },
+    recuperarCompra: () => comTrava(recuperarCompra),
+    finalizarCompra(entrada) {
+      return comTrava(async () => {
+        const anterior = await recuperarCompra();
+        if (anterior) return anterior;
+        const dados = await carregarCarrinho();
+        const carrinho = resumirCarrinho(dados);
+        if (!carrinho.apto || entrada.revisao !== carrinho.revisao) {
+          throw new ErroDados('O carrinho mudou. Volte ao carrinho para revisar itens e preços.');
+        }
+        const cliente = await consultar('/clientes/' + Number(entrada.clienteId));
+        if (!cliente) throw new ErroDados('Selecione um cliente cadastrado.');
+        if (!Object.hasOwn(rotulosPagamento, entrada.pagamento)) {
+          throw new ErroDados('Selecione uma forma de pagamento.');
+        }
+        const endereco = obterEndereco(cliente, entrada);
+        const itens = JSON.stringify(dados.carrinho);
+        const tentativaAnterior = JSON.parse(armazenamento.getItem(chaveTentativa) ?? 'null');
+        const tentativa =
+          tentativaAnterior?.itens === itens
+            ? tentativaAnterior
+            : { id: globalThis.crypto.randomUUID(), itens };
+        armazenamento.setItem(chaveTentativa, JSON.stringify(tentativa));
+        let pedido;
+        try {
+          pedido = await requisitar('/pedidos/checkout/' + tentativa.id, 'PUT', {
+            clienteId: cliente.id,
+            endereco,
+            metodo: entrada.pagamento === 'CARTAO' ? 'CARTAO_CREDITO' : entrada.pagamento,
+            resultado: entrada.resultado,
+            itens: carrinho.itens.map(({ produtoId, quantidade, produto }) => ({
+              produtoId,
+              quantidade,
+              precoEsperado: produto.precoExato,
+            })),
+          });
+        } catch (erro) {
+          if (erro.status >= 400 && erro.status < 500) armazenamento.removeItem(chaveTentativa);
+          throw erro;
+        }
+        return confirmarCompra(pedido, tentativa);
+      });
+    },
+    async atualizarSituacaoPedido(id, situacao) {
+      return pedidoDaApi(await requisitar('/pedidos/' + id + '/situacao', 'PUT', { situacao }));
     },
     async lerCarrinho() {
       const carrinho = lerItens();

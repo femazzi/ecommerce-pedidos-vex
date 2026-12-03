@@ -58,6 +58,21 @@ public class Pedido {
     @Column(name = "comprovante")
     private String comprovante;
 
+    @Column(name = "endereco_entrega")
+    private String enderecoEntrega;
+    @Column(name = "cep_entrega", length = 8)
+    private String cepEntrega;
+    @Column(name = "assinatura_checkout")
+    private String assinaturaCheckout;
+    @Column(name = "pago_em")
+    private LocalDateTime pagoEm;
+    @Column(name = "enviado_em")
+    private LocalDateTime enviadoEm;
+    @Column(name = "entregue_em")
+    private LocalDateTime entregueEm;
+    @Column(name = "cancelado_em")
+    private LocalDateTime canceladoEm;
+
     protected Pedido() {
     }
 
@@ -154,14 +169,72 @@ public class Pedido {
         formaPagamento = pagamento;
         metodoPagamento = pagamento.getDescricao();
         comprovante = pagamento.getComprovante();
+        pagoEm = LocalDateTime.now();
         situacao = SituacaoPedido.PAGO;
         return true;
     }
 
     public void exigirPedidoEmAberto() throws PedidoInvalidoException {
-        if (situacao == SituacaoPedido.PAGO) {
+        if (situacao == SituacaoPedido.CANCELADO) {
+            throw new PedidoInvalidoException(numero, "O pedido está cancelado.");
+        }
+        if (situacao != SituacaoPedido.ABERTO) {
             throw new PedidoInvalidoException(numero, "Este pedido já foi pago. Consulte o comprovante ou abra outro pedido.");
         }
+    }
+
+    public void prepararCheckout(String endereco, String cep, String metodo, String assinatura) {
+        if (endereco == null || endereco.isBlank() || endereco.strip().length() > 180 || cep == null) {
+            throw new IllegalArgumentException("Informe um endereço com número e CEP para a entrega.");
+        }
+        this.enderecoEntrega = endereco.strip();
+        this.cepEntrega = Cliente.normalizarCep(cep);
+        this.metodoPagamento = metodo;
+        this.assinaturaCheckout = assinatura;
+    }
+
+    public void exigirRascunhoEditavel() throws PedidoInvalidoException {
+        exigirPedidoEmAberto();
+        if (assinaturaCheckout != null) {
+            throw new PedidoInvalidoException(numero, "Uma compra registrada pode ser paga ou cancelada.");
+        }
+    }
+
+    public void mudarSituacao(SituacaoPedido destino) throws PedidoInvalidoException {
+        if (destino == situacao) {
+            return;
+        }
+        LocalDateTime agora = LocalDateTime.now();
+        if (situacao == SituacaoPedido.PAGO && destino == SituacaoPedido.ENVIADO) {
+            enviadoEm = agora;
+        } else if (situacao == SituacaoPedido.ENVIADO && destino == SituacaoPedido.ENTREGUE) {
+            entregueEm = agora;
+        } else if (situacao == SituacaoPedido.ABERTO && destino == SituacaoPedido.CANCELADO) {
+            canceladoEm = agora;
+        } else {
+            throw new PedidoInvalidoException(numero, "A mudança de situação não é permitida.");
+        }
+        situacao = destino;
+    }
+
+    public record Evento(SituacaoPedido situacao, LocalDateTime data) {}
+
+    public List<Evento> getHistorico() {
+        var historico = new ArrayList<Evento>();
+        historico.add(new Evento(SituacaoPedido.ABERTO, data));
+        if (pagoEm != null || situacao == SituacaoPedido.PAGO || enviadoEm != null) {
+            historico.add(new Evento(SituacaoPedido.PAGO, pagoEm));
+        }
+        if (enviadoEm != null) {
+            historico.add(new Evento(SituacaoPedido.ENVIADO, enviadoEm));
+        }
+        if (entregueEm != null) {
+            historico.add(new Evento(SituacaoPedido.ENTREGUE, entregueEm));
+        }
+        if (canceladoEm != null) {
+            historico.add(new Evento(SituacaoPedido.CANCELADO, canceladoEm));
+        }
+        return List.copyOf(historico);
     }
 
     public BigDecimal calcularValorTotal() {
@@ -203,6 +276,18 @@ public class Pedido {
 
     public String getComprovante() {
         return comprovante;
+    }
+
+    public String getEnderecoEntrega() {
+        return enderecoEntrega;
+    }
+
+    public String getCepEntrega() {
+        return cepEntrega;
+    }
+
+    public String getAssinaturaCheckout() {
+        return assinaturaCheckout;
     }
 
     public SituacaoPedido getSituacao() {

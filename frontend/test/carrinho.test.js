@@ -1,6 +1,18 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { criarApi } from '../src/servicos/apiSimulada.js';
+import { resumirCarrinho } from '../src/servicos/carrinho.js';
+
+test('arredonda o total do carrinho depois de somar os preços exatos', () => {
+  const produtos = [1, 2].map((id) => ({ id, preco: 1001, precoExato: '10.005', estoque: 1, ativo: true }));
+  const carrinho = produtos.map(({ id }) => ({ produtoId: id, quantidade: 1 }));
+  const resumo = resumirCarrinho({ produtos, carrinho });
+  assert.deepEqual(
+    resumo.itens.map(({ subtotal }) => subtotal),
+    [1001, 1001],
+  );
+  assert.equal(resumo.total, 2001);
+});
 
 test('carrinho persiste quantidades, evita excesso e sinaliza produto indisponível', async () => {
   const dados = new Map();
