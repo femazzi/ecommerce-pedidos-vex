@@ -110,7 +110,9 @@ export function FormProduto() {
               name="preco"
               required
               inputMode="decimal"
-              defaultValue={produto ? (produto.preco / 100).toFixed(2).replace('.', ',') : ''}
+              defaultValue={
+                produto ? (produto.precoExato ?? (produto.preco / 100).toFixed(2)).replace('.', ',') : ''
+              }
             />
           </label>
           <label>

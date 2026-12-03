@@ -37,11 +37,33 @@ test('mapeia catálogos e envia estoque e ficha do produto na mesma requisição
       categoria: 'Periféricos',
       estoqueOriginal: '5',
       estoque: '2',
-      preco: '30,91',
+      preco: '30,907',
       precoOriginal: '30.907',
     },
     7,
   );
+});
+
+test('mantém o preço positivo abaixo de um centavo ao editar somente o nome', async () => {
+  let precoEnviado;
+  const api = criarApiRest(async (_url, opcoes) => {
+    precoEnviado = JSON.parse(opcoes.body).preco;
+    return globalThis.Response.json({ id: 7 });
+  });
+  const entrada = {
+    nome: 'Nome atualizado',
+    codigo: 'M-7',
+    categoria: 'Periféricos',
+    estoqueOriginal: '5',
+    estoque: '5',
+    preco: '0,004',
+    precoOriginal: '0.004',
+  };
+  await api.salvarProduto(entrada, 7);
+  assert.equal(precoEnviado, '0.004');
+  await assert.rejects(api.salvarProduto({ ...entrada, preco: '0,00' }, 7), /maior que zero/);
+  await api.salvarProduto({ ...entrada, preco: '1,20' }, 7);
+  assert.equal(precoEnviado, '1.20');
 });
 
 test('mantém a mensagem de conflito do servidor', async () => {
