@@ -19,7 +19,13 @@ GET e PUT devolvem `200`. O cadastro devolve `201` com a localização do recurs
 
 Código de produto, CPF e número de pedido ficam fixos após o cadastro. Valores monetários são números decimais em JSON e `BigDecimal` no Java. Cada item preserva o preço de quando entrou no pedido. O pagamento calcula o total no servidor, confere o estoque e confirma tudo em uma transação. O cliente escolhe o método (`PIX`, `CARTAO_CREDITO`, `BOLETO` ou `VALE_COMPRAS`) e o resultado didático (`APROVADO` ou `RECUSADO`).
 
-O banco usa as situações `ABERTO` e `PAGO`. O adaptador React deverá mapear `ABERTO` para `PENDENTE`. Categoria, CEP, histórico de entrega e demais dados do checkout simulado terão persistência definida na integração do frontend.
+O banco usa as situações `ABERTO` e `PAGO`. O React exibe `ABERTO` como
+`PENDENTE`. Os produtos têm categoria e devolvem `precoExato` como
+texto decimal, além de `preco` numérico. O CEP do cliente é normalizado
+para oito dígitos. Clientes antigos podem ter CEP nulo. A edição de
+produto aceita `estoqueEsperado` e `estoque` juntos para atualizar o saldo
+e os demais dados na mesma transação. O histórico de entrega faz parte da
+integração do checkout.
 
 | Código | Quando ocorre |
 | --- | --- |
@@ -32,7 +38,7 @@ O erro tem `status`, `erro`, `mensagem`, `caminho`, `instante` em UTC e `campos`
 
 ## Executar e conferir
 
-1. Em um PostgreSQL novo, aplique `backend/src/main/resources/schema.sql`. Se o banco já está na A14, aplique `backend/src/main/resources/migracao-a15.sql` para acrescentar método e comprovante de pagamento. Pedidos pagos anteriores podem manter esses campos nulos.
+1. Em um PostgreSQL novo, aplique `backend/src/main/resources/schema.sql`. Em um banco existente, aplique os scripts pendentes na ordem `migracao-a15.sql` e `migracao-integracao-cadastros.sql`. Produtos antigos recebem a categoria **Sem categoria**.
 2. Configure `VEX_DB_URL`, `VEX_DB_USUARIO` e `VEX_DB_SENHA` conforme o [guia da Aula 14](a14-migracao-spring.md). Em `backend`, execute `mvn spring-boot:run`.
 3. Importe a [coleção Postman](Vex-A15.postman_collection.json). Execute as pastas em ordem no Collection Runner. A coleção gera identificadores de teste e verifica os códigos HTTP. Use um banco de demonstração.
 4. Nos testes Java, configure `VEX_TEST_DB_URL`, `VEX_TEST_DB_USUARIO` e `VEX_TEST_DB_SENHA` e execute `mvn -B verify`. O teste HTTP com PostgreSQL verifica a precisão do valor, o rollback na recusa, a baixa única do estoque e o comprovante gravado.

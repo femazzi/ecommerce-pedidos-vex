@@ -14,7 +14,7 @@ import { Layout } from './Layout.jsx';
 import { DetalhePedido, Pedidos } from './Pedidos.jsx';
 import { ExcluirProduto, FormProduto, Produtos } from './Produtos.jsx';
 import { VisaoGeral } from './VisaoGeral.jsx';
-import { api } from './servicos/apiSimulada.js';
+import { api } from './servicos/api.js';
 import { ErroDados } from './servicos/dados.js';
 
 function carregarPorId(buscar) {
@@ -64,6 +64,7 @@ async function carregarCheckout() {
 }
 
 const atualizarPedido = acaoFormulario(async ({ situacao }, id) => {
+  if (api.comCheckout === false) throw new ErroDados('O acompanhamento está disponível para consulta.');
   await api.atualizarSituacaoPedido(id, situacao);
   return { mensagem: 'Situação atualizada.' };
 });
@@ -192,7 +193,10 @@ export const roteador = createBrowserRouter([
         path: 'checkout',
         loader: carregarCheckout,
         action: acaoFormulario(
-          api.finalizarCompra,
+          api.finalizarCompra ??
+            (() => {
+              throw new ErroDados('O checkout ainda não está disponível.');
+            }),
           (pedido) => '/pedidos/' + pedido.id + '?compra=registrada',
         ),
         errorElement: <FalhaAoCarregar />,

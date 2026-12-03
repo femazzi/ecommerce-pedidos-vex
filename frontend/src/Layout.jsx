@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { Link, NavLink, Outlet, useLoaderData, useLocation, useNavigation } from 'react-router-dom';
+import { modoSimulado } from './servicos/api.js';
 
 const secoes = [
   { rota: '/', nome: 'Visão geral', icone: 'grid-1x2' },
@@ -34,9 +35,11 @@ export function Layout() {
           <strong>VEX</strong>
         </Link>
         <span className="marca-contexto">Gestão de pedidos</span>
-        <span className="modo-demonstracao">
-          <i className="bi bi-database" aria-hidden="true" /> Dados simulados
-        </span>
+        {modoSimulado && (
+          <span className="modo-demonstracao">
+            <i className="bi bi-database" aria-hidden="true" /> Dados simulados
+          </span>
+        )}
         <NavLink
           to="/carrinho"
           className="barra-carrinho"
