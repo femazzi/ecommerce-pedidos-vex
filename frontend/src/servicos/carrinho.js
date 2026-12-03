@@ -4,14 +4,17 @@ export function resumirCarrinho(dados) {
   const itens = dados.carrinho.map(({ produtoId, quantidade }) => {
     const produto = dados.produtos.find((item) => item.id === produtoId);
     const disponivel = Boolean(produto?.ativo && produto.estoque >= quantidade);
-    return { produtoId, quantidade, produto, disponivel, subtotal: (produto?.preco ?? 0) * quantidade };
+    const valor = produto?.precoExato == null ? (produto?.preco ?? 0) : Number(produto.precoExato) * 100;
+    return { produtoId, quantidade, produto, disponivel, subtotal: Math.round(valor * quantidade) };
   });
   const total = itens.reduce((valor, item) => valor + item.subtotal, 0);
   return {
     itens,
     quantidade: itens.reduce((soma, item) => soma + item.quantidade, 0),
     total,
-    revisao: JSON.stringify(itens.map((item) => [item.produtoId, item.quantidade, item.produto?.preco])),
+    revisao: JSON.stringify(
+      itens.map((item) => [item.produtoId, item.quantidade, item.produto?.precoExato ?? item.produto?.preco]),
+    ),
     apto: itens.length > 0 && itens.every((item) => item.disponivel) && Number.isSafeInteger(total),
   };
 }

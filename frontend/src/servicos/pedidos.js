@@ -67,7 +67,7 @@ export function registrarCompra(dados, entrada, id) {
   return pedido;
 }
 
-function obterEndereco(cliente, entrada) {
+export function obterEndereco(cliente, entrada) {
   if (!['cadastro', 'outro'].includes(entrada.enderecoModo))
     throw new ErroDados('Selecione o endereço da compra.');
   const origem = entrada.enderecoModo === 'cadastro' ? cliente : entrada;

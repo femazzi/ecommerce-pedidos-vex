@@ -3,7 +3,6 @@ import { Form, Link, useActionData, useLoaderData, useNavigation } from 'react-r
 import { AvisoFormulario, CabecalhoPagina } from './componentes.jsx';
 import { formatarCep, formatarMoeda } from './servicos/dados.js';
 import { rotulosPagamento } from './servicos/pedidos.js';
-import { api } from './servicos/api.js';
 
 export function Checkout() {
   const { carrinho, clientes } = useLoaderData();
@@ -20,11 +19,7 @@ export function Checkout() {
           Voltar ao carrinho
         </Link>
       </CabecalhoPagina>
-      {api.comCheckout === false ? (
-        <p className="painel mensagem" role="status">
-          O checkout ainda não está disponível neste modo.
-        </p>
-      ) : !carrinho.apto ? (
+      {!carrinho.apto ? (
         <p className="painel mensagem" role="status">
           Revise o carrinho antes de finalizar a compra.
         </p>

@@ -348,6 +348,8 @@ Consulte o [contrato e o roteiro de teste da API](docs/a15-api-rest.md).
 
 O React oferece catálogo navegável, gestão de produtos e clientes,
 carrinho persistente, checkout simulado e acompanhamento de pedidos.
+No modo padrão, produtos, clientes e pedidos são gravados pela API no
+PostgreSQL. O modo de demonstração roda com dados fictícios no navegador.
 Consulte o [guia do frontend](frontend/README.md) para rodar a aplicação
 e reproduzir os testes de interface.
 

@@ -3,7 +3,6 @@ import { AvisoFormulario, CabecalhoPagina, SituacaoPedido } from './componentes.
 import { colunasPedidos, TabelaRegistros } from './Listagem.jsx';
 import { formatarCep, formatarMoeda } from './servicos/dados.js';
 import { rotulosPagamento, rotulosSituacao, transicoesPedido } from './servicos/pedidos.js';
-import { api } from './servicos/api.js';
 
 const formatoData = new Intl.DateTimeFormat('pt-BR', { dateStyle: 'short', timeStyle: 'short' });
 
@@ -66,7 +65,9 @@ export function DetalhePedido() {
   const pedido = useLoaderData();
   const fetcher = useFetcher();
   const [busca] = useSearchParams();
-  const etapas = api.comCheckout === false ? [] : transicoesPedido[pedido.situacao];
+  const etapas = transicoesPedido[pedido.situacao].filter(
+    (situacao) => situacao !== 'PAGO' || pedido.pagamento,
+  );
 
   return (
     <section>
@@ -91,7 +92,7 @@ export function DetalhePedido() {
           <h2 id="itens-pedido">Itens e entrega</h2>
           <ul className="resumo-itens">
             {pedido.itens.map((item) => (
-              <li key={item.produtoId}>
+              <li key={item.id ?? item.produtoId}>
                 <span>
                   {item.quantidade} × {item.nome}
                   <small>{formatarMoeda(item.preco)} por unidade</small>
@@ -122,6 +123,12 @@ export function DetalhePedido() {
               <dt>Pagamento simulado</dt>
               <dd>{rotulosPagamento[pedido.pagamento] ?? pedido.pagamento ?? 'Não registrado'}</dd>
             </div>
+            {pedido.comprovante && (
+              <div>
+                <dt>Comprovante</dt>
+                <dd className="text-break">{pedido.comprovante}</dd>
+              </div>
+            )}
           </dl>
         </section>
         <section className="painel caixa resumo-compra" aria-labelledby="andamento-pedido">
@@ -133,7 +140,9 @@ export function DetalhePedido() {
                 aria-current={indice === pedido.historico.length - 1 ? 'step' : undefined}
               >
                 <strong>{rotulosSituacao[evento.situacao]}</strong>
-                <time dateTime={evento.data}>{formatoData.format(new Date(evento.data))}</time>
+                {evento.data && (
+                  <time dateTime={evento.data}>{formatoData.format(new Date(evento.data))}</time>
+                )}
               </li>
             ))}
           </ol>
