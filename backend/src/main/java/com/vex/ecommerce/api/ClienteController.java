@@ -30,15 +30,15 @@ class ClienteController {
     }
 
     record Cadastro(@NotBlank String nome, @NotBlank String cpf, @NotBlank @Email String email,
-                    @NotBlank String telefone, @NotBlank String endereco) {}
+                    @NotBlank String telefone, @NotBlank String endereco, String cep) {}
 
     record Edicao(@NotBlank String nome, @NotBlank @Email String email,
-                  @NotBlank String telefone, @NotBlank String endereco) {}
+                  @NotBlank String telefone, @NotBlank String endereco, String cep) {}
 
-    record Resposta(long id, String nome, String cpf, String email, String telefone, String endereco) {
+    record Resposta(long id, String nome, String cpf, String email, String telefone, String endereco, String cep) {
         static Resposta de(Cliente cliente) {
             return new Resposta(cliente.getId(), cliente.getNome(), cliente.getCpf(), cliente.getEmail(),
-                    cliente.getTelefone(), cliente.getEndereco());
+                    cliente.getTelefone(), cliente.getEndereco(), cliente.getCep());
         }
     }
 
@@ -54,13 +54,14 @@ class ClienteController {
 
     @PostMapping
     ResponseEntity<Resposta> cadastrar(@Valid @RequestBody Cadastro entrada) throws CadastroDuplicadoException {
-        long id = clientes.cadastrar(entrada.nome(), entrada.cpf(), entrada.email(), entrada.telefone(), entrada.endereco());
+        long id = clientes.cadastrar(entrada.nome(), entrada.cpf(), entrada.email(), entrada.telefone(),
+                entrada.endereco(), entrada.cep());
         return Recursos.criado(id, buscar(id));
     }
 
     @PutMapping("/{id}")
     Resposta atualizar(@PathVariable long id, @Valid @RequestBody Edicao entrada) {
-        clientes.atualizar(id, entrada.nome(), entrada.email(), entrada.telefone(), entrada.endereco());
+        clientes.atualizar(id, entrada.nome(), entrada.email(), entrada.telefone(), entrada.endereco(), entrada.cep());
         return buscar(id);
     }
 

@@ -14,9 +14,15 @@ npm ci
 npm run dev
 ```
 
-Abra o endereço mostrado pelo Vite. A aplicação começa com produtos,
-clientes e pedidos fictícios. Os cadastros e o carrinho persistem no
-navegador por origem.
+Abra o endereço mostrado pelo Vite. Por padrão, o React usa a API no
+mesmo domínio. Em desenvolvimento o Vite encaminha `/api` para
+`http://127.0.0.1:8080`. Inicie o back-end com PostgreSQL conforme
+o [guia da API](../docs/a15-api-rest.md). Para trocar a porta da API,
+defina `VEX_API_PROXY` antes de iniciar o Vite.
+
+Para abrir a demonstração com dados fictícios e persistência local,
+defina `VITE_VEX_MODO=simulado` antes de iniciar o Vite. O carrinho da
+API usa armazenamento separado do modo simulado.
 
 ## Percorrer a loja
 
@@ -27,12 +33,10 @@ navegador por origem.
 | **Clientes** | Cadastre ou edite o cliente. O formulário valida CPF, e-mail, CEP e telefone. O CPF fica fixo após o cadastro. |
 | **Carrinho** | Atualize quantidades, remova itens e confira subtotais antes de ir ao checkout. |
 | **Checkout** | Selecione cliente, endereço e pagamento. O seletor de simulação permite testar aprovação, recusa e pendência. |
-| **Pedidos** | Filtre por situação, abra os detalhes e acompanhe a linha do tempo. A lista reflete as compras feitas no navegador. |
+| **Pedidos** | Filtre por situação e abra os detalhes. |
 
-Pagamento recusado preserva os itens no carrinho. Um pagamento pendente
-reserva o saldo e cria um pedido em aberto para confirmação. Cancelar esse
-pedido devolve as unidades ao estoque. O pedido guarda o preço e o
-endereço da compra mesmo quando o cadastro é editado depois.
+O modo API já consulta pedidos. Checkout e movimentação de pedidos estão
+disponíveis na demonstração até a integração desses fluxos.
 
 ## Testar
 
@@ -52,6 +56,8 @@ revalidação do carrinho e a linha do tempo. O axe audita as rotas principais
 com regras WCAG 2.2 AA. A suíte verifica também a navegação por teclado pelo
 atalho de conteúdo e a largura em telas de 320 px.
 `npm run format` aplica Prettier ao código JavaScript e JSX da aplicação e dos testes.
+Para os testes no navegador com PostgreSQL, inicie a API em um banco
+descartável e defina `VEX_API_PROXY` com seu endereço ao executar `npm run test:e2e`.
 
 ## Estrutura
 
@@ -60,4 +66,4 @@ atalho de conteúdo e a largura em telas de 320 px.
 - `src/servicos/apiSimulada.js` concentra o contrato assíncrono e a persistência da demonstração. Preços e totais são calculados em centavos.
 - `src/servicos` também contém as validações e as regras de compra.
 - `test` valida as regras de serviço. `e2e` cobre as interações em navegador.
-- A futura conexão à API REST passa pela camada de serviços.
+- `src/servicos/apiRest.js` adapta os dados da API ao formato das telas.

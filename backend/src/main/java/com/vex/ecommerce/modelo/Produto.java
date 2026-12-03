@@ -26,6 +26,8 @@ public class Produto {
     private String nome;
     @Column(nullable = false)
     private String descricao;
+    @Column(nullable = false)
+    private String categoria = "Sem categoria";
     @Column(nullable = false, columnDefinition = "numeric")
     private BigDecimal preco;
     @Column(name = "estoque", nullable = false)
@@ -105,6 +107,17 @@ public class Produto {
 
     public void setDescricao(String descricao) {
         this.descricao = descricao == null ? "" : descricao.trim();
+    }
+
+    public String getCategoria() {
+        return categoria;
+    }
+
+    public void setCategoria(String categoria) {
+        if (categoria == null || categoria.isBlank() || categoria.strip().length() > 50) {
+            throw new IllegalArgumentException("Informe uma categoria de até 50 caracteres.");
+        }
+        this.categoria = categoria.strip();
     }
 
     public BigDecimal getPreco() {

@@ -28,8 +28,16 @@ public class ServicoCliente {
     @Transactional(rollbackFor = CadastroDuplicadoException.class)
     public long cadastrar(String nome, String cpf, String email, String telefone, String endereco)
             throws CadastroDuplicadoException {
+        return cadastrar(nome, cpf, email, telefone, endereco, null);
+    }
+
+    @Transactional(rollbackFor = CadastroDuplicadoException.class)
+    public long cadastrar(String nome, String cpf, String email, String telefone, String endereco, String cep)
+            throws CadastroDuplicadoException {
+        Cliente cliente = new Cliente(nome, cpf, email, telefone, endereco);
+        cliente.setCep(cep);
         try {
-            return clientes.saveAndFlush(new Cliente(nome, cpf, email, telefone, endereco)).getId();
+            return clientes.saveAndFlush(cliente).getId();
         } catch (DataIntegrityViolationException erro) {
             throw new CadastroDuplicadoException("cliente", "CPF");
         }
@@ -46,11 +54,18 @@ public class ServicoCliente {
     }
 
     public void atualizar(long id, String nome, String email, String telefone, String endereco) {
+        atualizar(id, nome, email, telefone, endereco, null);
+    }
+
+    public void atualizar(long id, String nome, String email, String telefone, String endereco, String cep) {
         Cliente cliente = exigirCliente(id);
         cliente.setNome(nome);
         cliente.setEmail(email);
         cliente.setTelefone(telefone);
         cliente.setEndereco(endereco);
+        if (cep != null) {
+            cliente.setCep(cep);
+        }
     }
 
     public void excluir(long id) {

@@ -70,6 +70,7 @@ export function FormProduto() {
       <Form method="post" className="painel caixa formulario">
         <AvisoFormulario erro={retorno?.erro} />
         {produto && <input type="hidden" name="estoqueOriginal" value={produto.estoque} />}
+        {produto?.precoExato && <input type="hidden" name="precoOriginal" value={produto.precoExato} />}
         <div className="grade-formulario">
           <label>
             Nome
@@ -109,7 +110,9 @@ export function FormProduto() {
               name="preco"
               required
               inputMode="decimal"
-              defaultValue={produto ? (produto.preco / 100).toFixed(2).replace('.', ',') : ''}
+              defaultValue={
+                produto ? (produto.precoExato ?? (produto.preco / 100).toFixed(2)).replace('.', ',') : ''
+              }
             />
           </label>
           <label>

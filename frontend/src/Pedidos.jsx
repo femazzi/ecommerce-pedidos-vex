@@ -3,6 +3,7 @@ import { AvisoFormulario, CabecalhoPagina, SituacaoPedido } from './componentes.
 import { colunasPedidos, TabelaRegistros } from './Listagem.jsx';
 import { formatarCep, formatarMoeda } from './servicos/dados.js';
 import { rotulosPagamento, rotulosSituacao, transicoesPedido } from './servicos/pedidos.js';
+import { api } from './servicos/api.js';
 
 const formatoData = new Intl.DateTimeFormat('pt-BR', { dateStyle: 'short', timeStyle: 'short' });
 
@@ -65,7 +66,7 @@ export function DetalhePedido() {
   const pedido = useLoaderData();
   const fetcher = useFetcher();
   const [busca] = useSearchParams();
-  const etapas = transicoesPedido[pedido.situacao];
+  const etapas = api.comCheckout === false ? [] : transicoesPedido[pedido.situacao];
 
   return (
     <section>
@@ -111,12 +112,15 @@ export function DetalhePedido() {
             <div>
               <dt>Entrega</dt>
               <dd>
-                {pedido.endereco.linha} · CEP {formatarCep(pedido.endereco.cep)}
+                {pedido.endereco
+                  ? pedido.endereco.linha +
+                    (pedido.endereco.cep ? ' · CEP ' + formatarCep(pedido.endereco.cep) : '')
+                  : 'Endereço não registrado'}
               </dd>
             </div>
             <div>
               <dt>Pagamento simulado</dt>
-              <dd>{rotulosPagamento[pedido.pagamento]}</dd>
+              <dd>{rotulosPagamento[pedido.pagamento] ?? pedido.pagamento ?? 'Não registrado'}</dd>
             </div>
           </dl>
         </section>

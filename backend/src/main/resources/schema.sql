@@ -3,6 +3,7 @@ CREATE TABLE produtos (
     codigo TEXT NOT NULL UNIQUE CHECK (btrim(codigo) <> ''),
     nome TEXT NOT NULL CHECK (btrim(nome) <> ''),
     descricao TEXT NOT NULL DEFAULT '',
+    categoria TEXT NOT NULL DEFAULT 'Sem categoria' CHECK (char_length(btrim(categoria)) BETWEEN 1 AND 50),
     preco DECIMAL NOT NULL CHECK (preco > 0 AND preco < 'Infinity'::numeric),
     estoque INTEGER NOT NULL CHECK (estoque >= 0),
     ativo BOOLEAN NOT NULL DEFAULT TRUE
@@ -14,7 +15,8 @@ CREATE TABLE clientes (
     nome TEXT NOT NULL CHECK (btrim(nome) <> ''),
     email TEXT NOT NULL CHECK (btrim(email) <> ''),
     telefone TEXT NOT NULL CHECK (btrim(telefone) <> ''),
-    endereco TEXT NOT NULL CHECK (btrim(endereco) <> '')
+    endereco TEXT NOT NULL CHECK (btrim(endereco) <> ''),
+    cep VARCHAR(8) CHECK (cep ~ '^[0-9]{8}$')
 );
 
 CREATE TABLE pedidos (
