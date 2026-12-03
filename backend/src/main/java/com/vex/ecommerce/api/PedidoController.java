@@ -1,5 +1,6 @@
 package com.vex.ecommerce.api;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.vex.ecommerce.excecao.CadastroDuplicadoException;
@@ -70,11 +71,26 @@ class PedidoController {
             return new Item(item.getId(), item.getProduto().getId(), item.getProduto().getNome(),
                     item.getQuantidade(), item.getPrecoPraticado(), item.calcularSubtotal());
         }
+
+        @JsonProperty
+        public String precoUnitarioExato() {
+            return precoUnitario.toPlainString();
+        }
+
+        @JsonProperty
+        public String subtotalExato() {
+            return subtotal.toPlainString();
+        }
     }
 
     record Resposta(long id, String numero, long clienteId, String clienteNome, LocalDateTime criadoEm,
                     SituacaoPedido situacao, List<Item> itens, BigDecimal total, String metodoPagamento,
                     String comprovante, Endereco endereco, List<Pedido.Evento> historico) {
+        @JsonProperty
+        public String totalExato() {
+            return total.toPlainString();
+        }
+
         static Resposta de(Pedido pedido) {
             Endereco endereco = pedido.getEnderecoEntrega() == null ? null
                     : new Endereco(pedido.getEnderecoEntrega(), pedido.getCepEntrega());

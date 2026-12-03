@@ -67,9 +67,14 @@ test('recusa a compra, aprova uma vez e consulta a entrega após recarregar', as
         codigo: 'MOU-002',
         nome: 'Mouse sem fio',
         categoria: 'Mouses',
-        preco: 79.9,
-        estoque: 2,
+        preco: 10.005,
+        estoque: 1,
       },
+    })
+  ).json();
+  const cabo = await (
+    await request.post('/api/produtos', {
+      data: { codigo: 'CAB-E2E', nome: 'Cabo de teste', categoria: 'Cabos', preco: 10.005, estoque: 1 },
     })
   ).json();
   await request.post('/api/clientes', {
@@ -84,24 +89,27 @@ test('recusa a compra, aprova uma vez e consulta a entrega após recarregar', as
   });
   await page.goto('/catalogo/' + produto.id);
   await page.getByRole('button', { name: 'Adicionar ao carrinho' }).click();
+  await expect(page.getByRole('link', { name: 'Carrinho, 1 unidades' })).toBeVisible();
+  await page.goto('/catalogo/' + cabo.id);
+  await page.getByRole('button', { name: 'Adicionar ao carrinho' }).click();
   await page.getByRole('link', { name: 'Ver carrinho' }).click();
-  await page.getByRole('spinbutton', { name: 'Quantidade de Mouse sem fio' }).fill('2');
-  await page.getByRole('button', { name: 'Atualizar', exact: true }).click();
-  await expect(page.getByLabel('Resumo do carrinho')).toContainText('159,80');
+  await expect(page.getByLabel('Resumo do carrinho')).toContainText('20,01');
   await page.getByRole('link', { name: 'Ir para o checkout' }).click();
+  await expect(page.getByLabel('Resumo do pedido')).toContainText('20,01');
   await page.getByRole('combobox', { name: 'Cliente', exact: true }).selectOption({ label: 'Ana Checkout' });
   await page.getByRole('combobox', { name: 'Forma de pagamento' }).selectOption('PIX');
   await page.getByRole('combobox', { name: 'Resultado da simulação' }).selectOption('RECUSADO');
   await page.getByRole('button', { name: 'Finalizar compra' }).click();
   await expect(page.getByRole('alert')).toContainText('não aprovado');
   const lerEstoque = async () => (await (await request.get('/api/produtos/' + produto.id)).json()).estoque;
-  expect(await lerEstoque()).toBe(2);
+  expect(await lerEstoque()).toBe(1);
   expect(await (await request.get('/api/pedidos')).json()).toEqual([]);
 
   await page.getByRole('combobox', { name: 'Resultado da simulação' }).selectOption('APROVADO');
   await page.getByRole('button', { name: 'Finalizar compra' }).click();
   await expect(page.getByText('Pedido registrado com sucesso.')).toBeVisible();
   await expect(page.getByText('Comprovante', { exact: true })).toBeVisible();
+  await expect(page.getByText('20,01', { exact: false })).toBeVisible();
   await expect(page.getByRole('link', { name: 'Carrinho, 0 unidades' })).toBeVisible();
   await page.getByRole('button', { name: 'Marcar como enviado' }).click();
   await expect(page.locator('[aria-current="step"]')).toContainText('Enviado');

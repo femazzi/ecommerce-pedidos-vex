@@ -22,7 +22,7 @@ test('recupera checkout confirmado quando a resposta se perde', async () => {
       tentativas += 1;
       assert.deepEqual(JSON.parse(req.body).itens, [{ produtoId: 1, quantidade: 1, precoEsperado: '12.99' }]);
       checkout = url;
-      pedido = { id: 3, situacao: 'PAGO', total: 12.99, itens: [], historico: [] };
+      pedido = { id: 3, situacao: 'PAGO', total: 12.99, totalExato: '12.99', itens: [], historico: [] };
       throw new Error('conexão interrompida após o commit');
     }
     if (url === checkout) return json(pedido);

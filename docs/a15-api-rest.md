@@ -31,7 +31,10 @@ e os demais dados na mesma transação.
 O checkout recebe cliente, endereço com CEP, método e resultado da
 simulação, e itens com ID, quantidade e preço esperado. O servidor
 confere os preços em `BigDecimal` e grava o endereço da compra, os itens
-e o pagamento juntos. Um checkout novo devolve `201` com `Location`.
+e o pagamento juntos. A resposta inclui `totalExato`, `precoUnitarioExato`
+e `subtotalExato` como textos decimais. O React soma os valores exatos e
+arredonda o total para centavos na exibição. Um checkout novo devolve
+`201` com `Location`.
 Repetir a mesma compra com a mesma chave devolve `200` e o pedido
 existente. Reutilizar a chave com outros dados devolve `409`.
 

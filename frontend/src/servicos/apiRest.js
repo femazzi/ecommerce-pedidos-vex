@@ -1,6 +1,7 @@
 import { definirQuantidade, resumirCarrinho } from './carrinho.js';
 import { converterPreco, ErroDados, validarCliente } from './dados.js';
 import { obterEndereco, rotulosPagamento } from './pedidos.js';
+import { arredondarCentavos, lerDecimal } from './moeda.js';
 
 const chaveCarrinho = 'vex-carrinho-api-v1';
 const chaveTentativa = 'vex-checkout-api-v1';
@@ -10,12 +11,12 @@ const imagens = new Map([
   ['FON-003', 'produto-fone.jpg'],
 ]);
 
-const emCentavos = (valor) => Math.round(Number(valor) * 100);
+const emCentavos = (valor) => arredondarCentavos(lerDecimal(valor));
 
 function produtoDaApi(produto) {
   return {
     ...produto,
-    preco: emCentavos(produto.preco),
+    preco: emCentavos(produto.precoExato),
     ativo: true,
     imagem: imagens.get(produto.codigo),
   };
@@ -33,11 +34,11 @@ function pedidoDaApi(pedido) {
       ...evento,
       situacao: evento.situacao === 'ABERTO' ? 'PENDENTE' : evento.situacao,
     })),
-    total: emCentavos(pedido.total),
+    total: emCentavos(pedido.totalExato),
     itens: pedido.itens.map((item) => ({
       ...item,
-      preco: emCentavos(item.precoUnitario),
-      subtotal: emCentavos(item.subtotal),
+      preco: emCentavos(item.precoUnitarioExato),
+      subtotal: emCentavos(item.subtotalExato),
     })),
   };
 }
