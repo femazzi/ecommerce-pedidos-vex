@@ -10,6 +10,7 @@ import com.vex.ecommerce.modelo.Cliente;
 import com.vex.ecommerce.modelo.ItemPedido;
 import com.vex.ecommerce.modelo.Pedido;
 import com.vex.ecommerce.modelo.Produto;
+import com.vex.ecommerce.modelo.SituacaoPedido;
 import com.vex.ecommerce.modelo.pagamento.ProcessadorPagamento;
 import com.vex.ecommerce.persistencia.ClienteRepository;
 import com.vex.ecommerce.persistencia.ItemPedidoRepository;
@@ -19,6 +20,9 @@ import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
+import java.util.Comparator;
+import java.util.HashSet;
 import java.util.List;
 import java.util.NoSuchElementException;
 import java.util.Optional;
@@ -41,6 +45,10 @@ public class ServicoPedido {
 
     public long cadastrar(String numero, long clienteId) throws CadastroDuplicadoException {
         var pedido = new Pedido(numero, obterCliente(clienteId));
+        return gravarNovo(pedido);
+    }
+
+    private long gravarNovo(Pedido pedido) throws CadastroDuplicadoException {
         try {
             return pedidos.saveAndFlush(pedido).getId();
         } catch (DataIntegrityViolationException erro) {
@@ -48,8 +56,42 @@ public class ServicoPedido {
                     && "pedidos_numero_key".equals(violacao.getConstraintName())) {
                 throw new CadastroDuplicadoException("pedido", "número");
             }
-            throw new ConflitoDeEstadoException("Não foi possível vincular o pedido ao cliente " + clienteId + ".", erro);
+            throw new ConflitoDeEstadoException("Não foi possível vincular o pedido ao cliente "
+                    + pedido.getCliente().getId() + ".", erro);
         }
+    }
+
+    public record ItemCompra(long produtoId, int quantidade, BigDecimal precoEsperado) {}
+
+    public long realizarCheckout(String numero, long clienteId, String endereco, String cep,
+                                  List<ItemCompra> itensCompra, String metodo, String assinatura,
+                                  ProcessadorPagamento pagamento) throws ECommerceException {
+        Pedido pedido = new Pedido(numero, obterCliente(clienteId));
+        pedido.prepararCheckout(endereco, cep, metodo, assinatura);
+        long id = gravarNovo(pedido);
+
+        // Tanto o checkout quanto a finalização de rascunho bloqueiam produtos em ordem de ID.
+        var produtosIncluidos = new HashSet<Long>();
+        for (ItemCompra item : itensCompra.stream().sorted(Comparator.comparingLong(ItemCompra::produtoId)).toList()) {
+            if (!produtosIncluidos.add(item.produtoId())) {
+                throw new IllegalArgumentException("Cada produto deve aparecer uma única vez no checkout.");
+            }
+            Produto produto = produtos.findParaAlterarById(item.produtoId()).filter(Produto::isAtivo)
+                    .orElseThrow(() -> new NoSuchElementException("Produto ativo não encontrado: " + item.produtoId()));
+            if (produto.getPreco().compareTo(item.precoEsperado()) != 0) {
+                throw new ConflitoDeEstadoException("O preço mudou. Revise os itens no carrinho.");
+            }
+            pedido.adicionarItemAoRascunho(produto, item.quantidade());
+        }
+        if (pagamento != null) {
+            baixarEstoqueEPagar(pedido, pagamento);
+        }
+        return id;
+    }
+
+    @Transactional(readOnly = true)
+    public Optional<Pedido> buscarCheckout(String numero) {
+        return pedidos.findByNumero(numero).filter(pedido -> pedido.getAssinaturaCheckout() != null);
     }
 
     @Transactional(readOnly = true)
@@ -68,12 +110,12 @@ public class ServicoPedido {
     }
 
     public void alterarCliente(long pedidoId, long clienteId) throws PedidoInvalidoException {
-        pedidoParaAlterar(pedidoId).alterarCliente(obterCliente(clienteId));
+        rascunhoEditavel(pedidoId).alterarCliente(obterCliente(clienteId));
     }
 
     public long adicionarItem(long pedidoId, long produtoId, int quantidade)
             throws EstoqueInsuficienteException, PedidoInvalidoException {
-        Pedido pedido = pedidoParaAlterar(pedidoId);
+        Pedido pedido = rascunhoEditavel(pedidoId);
         Produto produto = produtos.findByIdAndAtivoTrue(produtoId)
                 .orElseThrow(() -> new NoSuchElementException("Produto ativo não encontrado: " + produtoId));
         ItemPedido item = pedido.adicionarItemAoRascunho(produto, quantidade);
@@ -83,17 +125,19 @@ public class ServicoPedido {
 
     public void alterarQuantidade(long pedidoId, long itemId, int quantidade)
             throws EstoqueInsuficienteException, PedidoInvalidoException {
-        pedidoParaAlterar(pedidoId).alterarQuantidade(itemId, quantidade);
+        rascunhoEditavel(pedidoId).alterarQuantidade(itemId, quantidade);
     }
 
     public void removerItem(long pedidoId, long itemId) throws PedidoInvalidoException {
-        pedidoParaAlterar(pedidoId).removerItem(itemId);
+        rascunhoEditavel(pedidoId).removerItem(itemId);
     }
 
     public void excluir(long id) throws PedidoInvalidoException {
-        Pedido pedido = pedidoParaAlterar(id);
-        pedido.exigirPedidoEmAberto();
-        pedidos.delete(pedido);
+        pedidos.delete(rascunhoEditavel(id));
+    }
+
+    public void mudarSituacao(long id, SituacaoPedido situacao) throws PedidoInvalidoException {
+        pedidoParaAlterar(id).mudarSituacao(situacao);
     }
 
     public void finalizarPedido(long id, ProcessadorPagamento pagamento)
@@ -105,10 +149,21 @@ public class ServicoPedido {
         for (Long produtoId : itens.listarIdsDosProdutos(id)) {
             produtos.findParaAlterarById(produtoId).orElseThrow();
         }
+        baixarEstoqueEPagar(pedido, pagamento);
+    }
+
+    private void baixarEstoqueEPagar(Pedido pedido, ProcessadorPagamento pagamento)
+            throws EstoqueInsuficienteException, PedidoInvalidoException, PagamentoRecusadoException {
         for (ItemPedido item : pedido.getItens()) {
             item.getProduto().baixarEstoque(item.getQuantidade());
         }
         pedido.pagar(pagamento);
+    }
+
+    private Pedido rascunhoEditavel(long id) throws PedidoInvalidoException {
+        Pedido pedido = pedidoParaAlterar(id);
+        pedido.exigirRascunhoEditavel();
+        return pedido;
     }
 
     private Pedido pedidoParaAlterar(long id) {

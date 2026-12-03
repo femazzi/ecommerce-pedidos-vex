@@ -14,6 +14,9 @@ public interface PedidoRepository extends JpaRepository<Pedido, Long> {
     Optional<Pedido> findDetalhadoById(long id);
 
     @EntityGraph(attributePaths = {"cliente", "itens", "itens.produto"})
+    Optional<Pedido> findByNumero(String numero);
+
+    @EntityGraph(attributePaths = {"cliente", "itens", "itens.produto"})
     List<Pedido> findAllByOrderByIdDesc();
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)

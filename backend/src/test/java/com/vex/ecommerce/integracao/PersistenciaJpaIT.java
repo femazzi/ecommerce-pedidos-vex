@@ -99,6 +99,66 @@ class PersistenciaJpaIT {
     }
 
     @Test
+    void checkoutReverteRecusaEReenvioDaCompraNaoDuplicaBaixa() throws Exception {
+        long produto = produto("CHECKOUT-1", 2);
+        long cliente = cliente("529.982.247-25");
+        String rota = "/api/pedidos/checkout/4577d603-ee88-40a1-87fb-b427cd138790";
+        String compra = """
+                {"clienteId":%d,"endereco":{"linha":"Rua do Teste, 10","cep":"13560-001"},
+                 "metodo":"PIX","resultado":"APROVADO",
+                 "itens":[{"produtoId":%d,"quantidade":2,"precoEsperado":"30.907"}]}
+                """.formatted(cliente, produto);
+        http.perform(put(rota).contentType(MediaType.APPLICATION_JSON)
+                        .content(compra.replace("APROVADO", "RECUSADO")))
+                .andExpect(status().isConflict());
+        assertEquals(2, estoque(produto));
+        http.perform(get("/api/pedidos")).andExpect(status().isOk()).andExpect(jsonPath("$.length()").value(0));
+        http.perform(put(rota).contentType(MediaType.APPLICATION_JSON)
+                        .content(compra.replace("30.907", "30.90"))).andExpect(status().isConflict());
+        assertEquals(2, estoque(produto));
+        http.perform(put(rota).contentType(MediaType.APPLICATION_JSON).content(compra))
+                .andExpect(status().isCreated()).andExpect(jsonPath("$.comprovante").isString())
+                .andExpect(jsonPath("$.endereco.linha").value("Rua do Teste, 10"))
+                .andExpect(jsonPath("$.total").value(61.814));
+        http.perform(put(rota).contentType(MediaType.APPLICATION_JSON).content(compra))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.situacao").value("PAGO"));
+        assertEquals(0, estoque(produto));
+        http.perform(put(rota).contentType(MediaType.APPLICATION_JSON)
+                        .content(compra.replace("Rua do Teste", "Rua Diferente"))).andExpect(status().isConflict());
+
+        long id = pedidos.listar().get(0).getId();
+        String situacao = "/api/pedidos/" + id + "/situacao";
+        http.perform(put(situacao).contentType(MediaType.APPLICATION_JSON).content("{\"situacao\":\"ENTREGUE\"}"))
+                .andExpect(status().isConflict());
+        http.perform(put(situacao).contentType(MediaType.APPLICATION_JSON).content("{\"situacao\":\"ENVIADO\"}"))
+                .andExpect(status().isOk());
+        http.perform(put(situacao).contentType(MediaType.APPLICATION_JSON).content("{\"situacao\":\"ENTREGUE\"}"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.historico[3].situacao").value("ENTREGUE"));
+        http.perform(put(situacao).contentType(MediaType.APPLICATION_JSON).content("{\"situacao\":\"PAGO\"}"))
+                .andExpect(status().isConflict());
+    }
+
+    @Test
+    void cancelarCheckoutPendentePreservaSaldo() throws Exception {
+        long produto = produto("CHECKOUT-2", 4);
+        long cliente = cliente("529.982.247-25");
+        String rota = "/api/pedidos/checkout/c57a577a-01f0-41be-b9ab-9a7eb6a2e806";
+        http.perform(put(rota).contentType(MediaType.APPLICATION_JSON).content("""
+                {"clienteId":%d,"endereco":{"linha":"Rua do Teste, 15","cep":"13560001"},
+                 "metodo":"BOLETO","resultado":"PENDENTE",
+                 "itens":[{"produtoId":%d,"quantidade":1,"precoEsperado":"30.907"}]}
+                """.formatted(cliente, produto))).andExpect(status().isCreated())
+                .andExpect(jsonPath("$.situacao").value("ABERTO"));
+        assertEquals(4, estoque(produto));
+        long id = pedidos.listar().get(0).getId();
+        http.perform(put("/api/pedidos/" + id + "/situacao").contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"situacao\":\"CANCELADO\"}")).andExpect(status().isOk());
+        http.perform(get(rota)).andExpect(status().isOk())
+                .andExpect(jsonPath("$.historico[1].situacao").value("CANCELADO"));
+        assertEquals(4, estoque(produto));
+    }
+
+    @Test
     void apiPersisteCategoriaCepERejeitaAjusteDeEstoqueDesatualizadoAtomicamente() throws Exception {
         http.perform(post("/api/produtos").contentType(MediaType.APPLICATION_JSON).content("""
                 {"codigo":"CAT-1","nome":"Teclado","categoria":"Acessórios","preco":19.995,"estoque":5}
