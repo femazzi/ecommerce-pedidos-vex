@@ -26,6 +26,21 @@ test('administra produtos e clientes persistidos no PostgreSQL', async ({ page, 
   await expect(page).toHaveURL('/produtos');
   expect((await request.get('/api/produtos/' + produto.id)).status()).toBe(404);
 
+  const respostaFracionaria = await request.post('/api/produtos', {
+    data: { codigo: 'FRAC-E2E', nome: 'Peça fracionária', categoria: 'Cabos', preco: 0.004, estoque: 1 },
+  });
+  expect(respostaFracionaria.status()).toBe(201);
+  const fracionario = await respostaFracionaria.json();
+  await page.goto('/produtos/' + fracionario.id + '/editar');
+  await expect(page.getByLabel('Preço (R$)')).toHaveValue('0,004');
+  await page.getByLabel('Nome', { exact: true }).fill('Peça revisada');
+  await page.getByRole('button', { name: 'Salvar produto' }).click();
+  await expect(page.getByRole('row', { name: /Peça revisada/ })).toBeVisible();
+  expect(await (await request.get('/api/produtos/' + fracionario.id)).json()).toMatchObject({
+    nome: 'Peça revisada',
+    precoExato: '0.004',
+  });
+
   await page.goto('/clientes/novo');
   await page.getByLabel('Nome completo').fill('Lia Teste');
   await page.getByLabel('CPF', { exact: true }).fill('123.456.789-09');

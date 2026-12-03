@@ -101,11 +101,13 @@ export function criarApiRest(rede = globalThis.fetch, armazenamento = globalThis
       if (!/^\d+$/.test(saldo) || estoque > 2147483647) {
         throw new ErroDados('Informe um estoque inteiro não negativo.');
       }
-      const centavos = converterPreco(entrada.preco);
+      const precoInformado = String(entrada.preco ?? '')
+        .trim()
+        .replace(',', '.');
       const preco =
-        entrada.precoOriginal && emCentavos(entrada.precoOriginal) === centavos
+        id != null && entrada.precoOriginal === precoInformado && precoInformado
           ? entrada.precoOriginal
-          : (centavos / 100).toFixed(2);
+          : (converterPreco(precoInformado) / 100).toFixed(2);
       const ficha = { nome, descricao: String(entrada.descricao ?? '').trim(), categoria, preco };
       if (id == null) return requisitar('/produtos', 'POST', { ...ficha, codigo, estoque });
       const saldoOriginal = String(entrada.estoqueOriginal ?? '').trim();
