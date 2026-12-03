@@ -33,6 +33,8 @@ public class Cliente extends Pessoa {
     private String telefone;
     @Column(nullable = false)
     private String endereco;
+    @Column(length = 8)
+    private String cep;
 
     protected Cliente() {
     }
@@ -128,6 +130,25 @@ public class Cliente extends Pessoa {
 
     public String getEndereco() {
         return endereco;
+    }
+
+    public String getCep() {
+        return cep;
+    }
+
+    public void setCep(String cep) {
+        this.cep = normalizarCep(cep);
+    }
+
+    public static String normalizarCep(String cep) {
+        if (cep == null) {
+            return null;
+        }
+        String texto = cep.strip();
+        if (!texto.matches("[0-9]{5}-?[0-9]{3}")) {
+            throw new IllegalArgumentException("Informe um CEP de oito dígitos.");
+        }
+        return texto.replace("-", "");
     }
 
     public void setEndereco(String endereco) {

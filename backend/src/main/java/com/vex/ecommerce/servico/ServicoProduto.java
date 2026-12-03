@@ -25,8 +25,17 @@ public class ServicoProduto {
     @Transactional(rollbackFor = CadastroDuplicadoException.class)
     public long cadastrar(String codigo, String nome, BigDecimal preco, int estoque, String descricao)
             throws CadastroDuplicadoException {
+        return cadastrar(codigo, nome, preco, estoque, descricao, null);
+    }
+
+    @Transactional(rollbackFor = CadastroDuplicadoException.class)
+    public long cadastrar(String codigo, String nome, BigDecimal preco, int estoque, String descricao, String categoria)
+            throws CadastroDuplicadoException {
         var produto = new Produto(codigo, nome, preco, estoque);
         produto.setDescricao(descricao);
+        if (categoria != null) {
+            produto.setCategoria(categoria);
+        }
         try {
             return produtos.saveAndFlush(produto).getId();
         } catch (DataIntegrityViolationException erro) {
@@ -45,17 +54,34 @@ public class ServicoProduto {
     }
 
     public void atualizar(long id, String nome, String descricao, BigDecimal preco) {
+        atualizar(id, nome, descricao, preco, null, null, null);
+    }
+
+    public void atualizar(long id, String nome, String descricao, BigDecimal preco,
+                          String categoria, Integer estoqueEsperado, Integer estoque) {
+        if ((estoqueEsperado == null) != (estoque == null)) {
+            throw new IllegalArgumentException("Informe o estoque esperado e o novo estoque juntos.");
+        }
         Produto produto = produtoParaAlterar(id);
+        if (estoque != null) {
+            ajustarEstoque(produto, estoqueEsperado, estoque);
+        }
         produto.setNome(nome);
         produto.setDescricao(descricao);
         produto.setPreco(preco);
+        if (categoria != null) {
+            produto.setCategoria(categoria);
+        }
     }
 
     public void ajustarEstoque(long id, int estoqueEsperado, int novoEstoque) {
+        ajustarEstoque(produtoParaAlterar(id), estoqueEsperado, novoEstoque);
+    }
+
+    private void ajustarEstoque(Produto produto, int estoqueEsperado, int novoEstoque) {
         if (estoqueEsperado < 0) {
             throw new IllegalArgumentException("O estoque esperado deve ser não negativo.");
         }
-        Produto produto = produtoParaAlterar(id);
         if (produto.getQuantidadeEmEstoque() != estoqueEsperado) {
             throw new ConflitoDeEstadoException("O estoque mudou. Consulte o saldo atual antes de ajustar.");
         }

@@ -33,16 +33,20 @@ class ProdutoController {
     }
 
     record Cadastro(@NotBlank String codigo, @NotBlank String nome, String descricao,
-                    @NotNull @Positive BigDecimal preco, @NotNull @PositiveOrZero Integer estoque) {}
+                    @NotNull @Positive BigDecimal preco, @NotNull @PositiveOrZero Integer estoque,
+                    String categoria) {}
 
-    record Edicao(@NotBlank String nome, String descricao, @NotNull @Positive BigDecimal preco) {}
+    record Edicao(@NotBlank String nome, String descricao, @NotNull @Positive BigDecimal preco,
+                  String categoria, @PositiveOrZero Integer estoqueEsperado, @PositiveOrZero Integer estoque) {}
 
     record Ajuste(@NotNull @PositiveOrZero Integer estoqueEsperado, @NotNull @PositiveOrZero Integer estoque) {}
 
-    record Resposta(long id, String codigo, String nome, String descricao, BigDecimal preco, int estoque) {
+    record Resposta(long id, String codigo, String nome, String descricao, BigDecimal preco, int estoque,
+                    String categoria, String precoExato) {
         static Resposta de(Produto produto) {
             return new Resposta(produto.getId(), produto.getCodigo(), produto.getNome(), produto.getDescricao(),
-                    produto.getPreco(), produto.getQuantidadeEmEstoque());
+                    produto.getPreco(), produto.getQuantidadeEmEstoque(), produto.getCategoria(),
+                    produto.getPreco().toPlainString());
         }
     }
 
@@ -58,13 +62,15 @@ class ProdutoController {
 
     @PostMapping
     ResponseEntity<Resposta> cadastrar(@Valid @RequestBody Cadastro entrada) throws CadastroDuplicadoException {
-        long id = produtos.cadastrar(entrada.codigo(), entrada.nome(), entrada.preco(), entrada.estoque(), entrada.descricao());
+        long id = produtos.cadastrar(entrada.codigo(), entrada.nome(), entrada.preco(), entrada.estoque(),
+                entrada.descricao(), entrada.categoria());
         return Recursos.criado(id, buscar(id));
     }
 
     @PutMapping("/{id}")
     Resposta atualizar(@PathVariable long id, @Valid @RequestBody Edicao entrada) {
-        produtos.atualizar(id, entrada.nome(), entrada.descricao(), entrada.preco());
+        produtos.atualizar(id, entrada.nome(), entrada.descricao(), entrada.preco(),
+                entrada.categoria(), entrada.estoqueEsperado(), entrada.estoque());
         return buscar(id);
     }
 

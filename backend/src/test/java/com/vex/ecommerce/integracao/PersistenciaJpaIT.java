@@ -99,6 +99,33 @@ class PersistenciaJpaIT {
     }
 
     @Test
+    void apiPersisteCategoriaCepERejeitaAjusteDeEstoqueDesatualizadoAtomicamente() throws Exception {
+        http.perform(post("/api/produtos").contentType(MediaType.APPLICATION_JSON).content("""
+                {"codigo":"CAT-1","nome":"Teclado","categoria":"Acessórios","preco":19.995,"estoque":5}
+                """)).andExpect(status().isCreated()).andExpect(jsonPath("$.categoria").value("Acessórios"))
+                .andExpect(jsonPath("$.precoExato").value("19.995"));
+        http.perform(put("/api/produtos/1").contentType(MediaType.APPLICATION_JSON).content("""
+                {"nome":"Outro","categoria":"Cabos","preco":24.90,"estoqueEsperado":4,"estoque":2}
+                """)).andExpect(status().isConflict());
+        http.perform(get("/api/produtos/1")).andExpect(status().isOk())
+                .andExpect(jsonPath("$.nome").value("Teclado")).andExpect(jsonPath("$.estoque").value(5));
+        http.perform(put("/api/produtos/1").contentType(MediaType.APPLICATION_JSON).content("""
+                {"nome":"Teclado 2","categoria":"Cabos","preco":24.90,"estoqueEsperado":5,"estoque":2}
+                """)).andExpect(status().isOk()).andExpect(jsonPath("$.estoque").value(2));
+
+        http.perform(post("/api/clientes").contentType(MediaType.APPLICATION_JSON).content("""
+                {"nome":"Ana Costa","cpf":"529.982.247-25","email":"ana@example.com",
+                 "telefone":"16999999999","endereco":"Rua Um, 45","cep":"13560-001"}
+                """)).andExpect(status().isCreated()).andExpect(jsonPath("$.cep").value("13560001"));
+        http.perform(put("/api/clientes/1").contentType(MediaType.APPLICATION_JSON).content("""
+                {"nome":"Ana Costa","email":"ana@example.com","telefone":"16999999999",
+                 "endereco":"Rua Dois, 40","cep":"10"}
+                """)).andExpect(status().isBadRequest());
+        http.perform(get("/api/clientes/1")).andExpect(status().isOk())
+                .andExpect(jsonPath("$.endereco").value("Rua Um, 45"));
+    }
+
+    @Test
     void apiValidaEntradaEProtegeEstoqueEIdentificadores() throws Exception {
         String cadastro = """
                 {"codigo":"HTTP","nome":"Mouse","preco":30.907,"estoque":5}
