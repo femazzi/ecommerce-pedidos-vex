@@ -1,366 +1,179 @@
-# Sistema de Gestão de Pedidos para E-commerce
+# Vex · Sistema de Gestão de Pedidos
 
-Projeto Integrador da Unidade Curricular **Desenvolvimento Back-end**
-Curso Superior de Tecnologia em **Análise e Desenvolvimento de Sistemas** — Turma **CSTADS601**
+Aplicação acadêmica de e-commerce para cadastrar produtos e clientes, montar pedidos, simular pagamentos e acompanhar entregas. O React consome uma API REST em Spring Boot, com persistência em PostgreSQL.
 
----
+Projeto da UC **Desenvolvimento Back-end** do curso de **Análise e Desenvolvimento de Sistemas**, turma **CSTADS601**, na Faculdade de Tecnologia SENAI "Antonio Adolpho Lobbe".
 
-## Equipe Vex
+[Como executar](#como-executar) · [API REST](#api-rest) · [Testes](#testes) · [Demo da Aula 16](docs/demo/README.md) · [Matriz de Contribuições](#matriz-de-contribuições)
 
-| Integrante                | Função                          |
-| ------------------------- | ------------------------------- |
-| **Felipe Mazzi**          | Responsável do dia              |
-| **Eduardo Duran Teodoro** | Desenvolvimento e apoio técnico |
+## Funcionalidades
 
----
+- Catálogo com filtros por nome, categoria e preço. O cadastro de produtos permite editar dados, ajustar estoque e inativar itens.
+- Cadastro e edição de clientes com validação de CPF, e-mail, telefone e CEP. A API permite excluir clientes sem pedidos.
+- Carrinho persistido no navegador e checkout integrado ao PostgreSQL.
+- Pagamentos simulados por Pix, cartão e boleto no React. A API também oferece vale-compras.
+- Acompanhamento de pedidos com comprovante e histórico de situação. A recusa mantém o carrinho e o estoque. A confirmação do pagamento dá baixa no estoque em uma transação.
 
-## Contextualização
-
-O desenvolvimento back-end é uma competência essencial para a construção de sistemas estruturados, seguros e escaláveis. Este projeto tem como objetivo aplicar conceitos de **Programação Orientada a Objetos (POO)**, **versionamento com Git**, **testes automatizados** e **boas práticas de arquitetura de software**, simulando um ambiente real de desenvolvimento em equipe.
-
-A atividade foi proposta na **Situação de Aprendizagem Desafiadora — Sistema de Gestão de Pedidos para E-commerce**, na qual uma equipe de desenvolvimento deve construir um sistema capaz de gerenciar produtos, clientes, pedidos e pagamentos, permitindo futura integração com outros sistemas e evolução contínua da aplicação.
-
----
-
-## Objetivo do Projeto
-
-Desenvolver um **sistema completo de gestão de pedidos para um e-commerce**, contemplando:
-
-* Cadastro e gerenciamento de **produtos**;
-* Cadastro e gerenciamento de **clientes**;
-* Criação e acompanhamento de **pedidos**;
-* Processamento de **pagamentos**;
-* Aplicação dos princípios de **POO**;
-* Uso de **Git/GitHub** com fluxo colaborativo;
-* Implementação de **testes automatizados**;
-* Persistência com **Spring Boot**, com **API RESTful** e **CI/CD** nas próximas etapas.
-
----
-
-## Funcionalidades Previstas
-
-* [ ] Cadastro e Gerenciamento de produtos
-* [ ] Cadastro e Gerenciamento de clientes
-* [ ] Criação e Gerenciamento de pedidos
-* [ ] Processamento de pagamentos (Pix, boleto e cartão)
-* [ ] Tratamento de exceções
-* [ ] Testes unitários e integração
-* [ ] Persistência em banco de dados
-* [ ] API RESTful para consumo pelo front-end
-* [ ] Pipeline de integração contínua (CI/CD)
-
----
-
-## Tecnologias Utilizadas
-
-| Tecnologia | Finalidade                       |
-| ---------- | -------------------------------- |
-| **Java**   | Linguagem principal              |
-| **Maven**  | Gerenciamento de dependências    |
-| **Spring Boot e Spring Data JPA** | Aplicação e persistência |
-| **PostgreSQL** | Banco de dados |
-| **JUnit 5, Mockito e JaCoCo** | Testes e cobertura |
-| **Git**    | Controle de versão               |
-| **GitHub** | Repositório remoto e colaboração |
-
-### Tecnologias previstas para evolução
-
-* GitHub Actions
-* Swagger / OpenAPI
-
----
-
-## Estrutura do Projeto
-
-```text
-ecommerce-pedidos-vex/
-├── backend/
-│   ├── pom.xml
-│   └── src/
-│       ├── main/
-│       │   ├── java/com/vex/ecommerce/
-│       │   │   ├── modelo/
-│       │   │   ├── persistencia/
-│       │   │   ├── servico/
-│       │   │   ├── excecao/
-│       │   │   └── util/
-│       │   └── resources/
-│       └── test/
-├── frontend/
-├── docs/
-├── README.md
-├── LICENSE.txt
-└── .gitignore
-```
-
----
-
-## Evolução do Projeto por Aula
-
-| Aula   | Entrega                                                          |
-| ------ | ---------------------------------------------------------------- |
-| **01** | Estrutura inicial do repositório e README                        |
-| **02** | Fluxo de branches e Pull Request                                 |
-| **03** | Classe utilitária (`Utils`)                                      |
-| **04** | Classes de domínio: `Produto`, `Cliente`, `Pedido`, `ItemPedido` |
-| **05** | Encapsulamento e abstração                                       |
-| **06** | Herança para formas de pagamento                                 |
-| **07** | Relacionamentos entre entidades                                  |
-| **08** | Polimorfismo no módulo de pagamento                              |
-| **09** | Tratamento de exceções                                           |
-| **10** | Testes unitários                                                 |
-| **11** | Testes de integração                                             |
-| **12** | Persistência — Create e Read                                     |
-| **13** | Persistência — Update, Delete e Repository                       |
-| **14** | Migração para Spring Boot                                        |
-| **15** | API REST + CI/CD                                                 |
-| **16** | Documentação final, deploy e apresentação                        |
-
----
-
-## Critérios Técnicos Considerados
-
-O projeto será desenvolvido observando os principais critérios definidos para a UC:
-
-* Aplicação adequada de **POO**;
-* Uso de **encapsulamento, abstração, herança e polimorfismo**;
-* Commits **descritivos e organizados**;
-* Utilização de **branches** e **merge requests**;
-* Implementação de **testes automatizados**;
-* Cobertura mínima de **70%**;
-* Configuração de **pipeline CI/CD**;
-* Documentação técnica da arquitetura e das decisões de projeto.
-
----
-
-## Como Executar
+## Como executar
 
 ### Pré-requisitos
 
-* Java 17 ou superior
-* Maven 3.9+
-* Git
+| Ferramenta | Versão ou uso |
+| --- | --- |
+| Git | Clonar o repositório |
+| Java e Maven | JDK 17 e Maven 3.9+ |
+| Node.js e npm | Node.js 20.19+ na linha 20 ou 22.12+ |
+| PostgreSQL | Banco local. Os exemplos usam PostgreSQL 17 em Docker |
+| PowerShell | Shell dos exemplos abaixo |
 
-### Clonar o repositório
+Execute os comandos a partir da raiz do repositório.
 
-```bash
+```powershell
 git clone https://github.com/femazzi/ecommerce-pedidos-vex.git
 cd ecommerce-pedidos-vex
 ```
 
-> **Observação:** nesta etapa inicial do projeto algumas funcionalidades ainda estão em desenvolvimento e serão adicionadas progressivamente ao longo das aulas.
+### 1. Preparar o PostgreSQL
 
----
+Na primeira execução com Docker, escolha uma senha local e crie o container. O PostgreSQL ficará acessível apenas pela interface local, na porta 5432.
 
-## Entregas Esperadas ao Final do Semestre
+```powershell
+$env:POSTGRES_PASSWORD = Read-Host 'Senha do PostgreSQL local' -MaskInput
+docker run -d --name vex-postgres -p 127.0.0.1:5432:5432 -e POSTGRES_DB=vex -e POSTGRES_USER=vex -e POSTGRES_PASSWORD postgres:17
+Remove-Item Env:POSTGRES_PASSWORD
 
-* Código-fonte **organizado e versionado**;
-* Histórico consistente de commits;
-* **Testes unitários e de integração**;
-* Cobertura significativa de testes;
-* **Documentação técnica detalhada**;
-* **Pipeline CI/CD funcional**;
-* Relatório técnico com justificativas de **arquitetura e design patterns** adotados.
+docker exec vex-postgres pg_isready -h 127.0.0.1 -U vex -d vex
+```
 
----
+Quando o banco aceitar conexões, aplique o schema uma vez no banco vazio. Nas próximas execuções, use `docker start vex-postgres` se o container estiver parado.
 
-## Regras da Equipe
+```powershell
+Get-Content -Raw backend/src/main/resources/schema.sql |
+  docker exec -i vex-postgres psql -v ON_ERROR_STOP=1 -1 -U vex -d vex
+```
 
-1. Respeitar os prazos definidos em aula;
-2. Realizar commits frequentes e descritivos;
-3. Revisar alterações antes de realizar merge;
-4. Manter comunicação clara entre os integrantes;
-5. Colaborar na documentação e nos testes do projeto.
+Para um PostgreSQL já instalado, configure um usuário e um banco local, aplique o [schema inicial](backend/src/main/resources/schema.sql) e ajuste a URL e as credenciais abaixo. Para um banco de uma versão anterior do projeto, confira a ordem das [migrações](docs/a15-api-rest.md#executar-e-conferir).
 
----
+### 2. Iniciar o back-end
 
-## Divisão do Trabalho
+No primeiro terminal, configure a conexão e rode o Spring Boot. Quando solicitado, informe a senha definida no passo anterior.
 
-| Integrante | Módulo | Branch |
-|---|---|---|
-| Eduardo Duran | Produtos | `feature/produtos` |
-| Eduardo Duran | Pedidos | `feature/pedidos` |
-| Felipe Mazzi | Clientes | `feature/clientes` |
-| Felipe Mazzi | Pagamentos | `feature/pagamentos` |
+```powershell
+$env:VEX_DB_URL = 'jdbc:postgresql://127.0.0.1:5432/vex'
+$env:VEX_DB_USUARIO = 'vex'
+$env:VEX_DB_SENHA = Read-Host 'Senha do PostgreSQL local' -MaskInput
+$env:SERVER_ADDRESS = '127.0.0.1'
+mvn -f backend/pom.xml spring-boot:run
+```
 
-### Responsabilidades
+### 3. Iniciar o frontend
 
-**Eduardo Duran**
-- Responsável pelo módulo de Produto. 
-- Criar o esqueleto da classe `Produto`.
-- Preparar a estrutura de testes do módulo.
-- Manter a documentação relacionada ao módulo de Produto.
+Em outro terminal, instale as dependências e inicie o Vite.
 
-**Felipe Mazzi**
-- Responsável pelo módulo de Cliente.
-- Criar o esqueleto da classe `Cliente`.
-- Preparar a estrutura de testes do módulo.
-- Manter a documentação relacionada ao módulo de Cliente.
+```powershell
+npm --prefix frontend ci
+npm --prefix frontend run dev
+```
 
----
+Abra o endereço informado no terminal. Por padrão, o React usa a API e o Vite encaminha `/api` para `http://127.0.0.1:8080`. Se o Spring estiver em outra porta local, defina `VEX_API_PROXY` antes de iniciar o Vite.
 
-## Fluxo de Trabalho
+O banco de desenvolvimento começa vazio. Cadastre produtos e clientes pela interface ou siga o [guia da demo](docs/demo/README.md) para rodar a apresentação com dados fictícios e consultas SQL. Para navegar só com os dados da simulação no navegador, execute o Vite com `$env:VITE_VEX_MODO = 'simulado'`. Para voltar à API, execute `Remove-Item Env:VITE_VEX_MODO` e reinicie o Vite.
 
-Para manter o projeto organizado, a equipe seguirá o fluxo:
+O ambiente é acadêmico. O pagamento é simulado e a API não exige autenticação. Use dados fictícios e mantenha a execução em um ambiente local ou de acesso restrito.
 
-1. A branch `main` representa a versão principal e estável do projeto.
-2. Cada integrante deve trabalhar em sua própria branch.
-3. As branches de funcionalidades seguirão o padrão:
-   `feature/nome-do-modulo`
-4. Nenhum integrante deve realizar commits diretamente na `main`.
-5. As alterações devem ser enviadas por meio de um Pull Request.
-6. Todo Pull Request deverá ser revisado e aprovado antes do merge.
-7. Os commits devem ser pequenos e representar uma única alteração.
-8. Após o merge, a branch da funcionalidade poderá ser excluída.
+## API REST
 
-### Padrão de Commits
+A API do Spring roda localmente em `http://localhost:8080/api`.
 
-Os commits seguirão o padrão:
+| Recurso | Rotas principais |
+| --- | --- |
+| Produtos | `/produtos`, `/produtos/{id}`, `/produtos/{id}/estoque` |
+| Clientes | `/clientes`, `/clientes/{id}` |
+| Pedidos e itens | `/pedidos`, `/pedidos/{id}`, `/pedidos/{id}/itens` |
+| Checkout e pagamento | `/pedidos/checkout/{chave}`, `/pedidos/{id}/pagamentos`, `/pedidos/{id}/situacao` |
 
-`tipo: descrição da alteração`
+Para verificar se o back-end responde, rode `Invoke-RestMethod http://127.0.0.1:8080/api/produtos`. O banco novo retorna uma lista vazia.
 
-### Convenção de Branches
+O [contrato da API](docs/a15-api-rest.md) descreve os métodos HTTP, as validações e os erros. A [coleção Postman](docs/Vex-A15.postman_collection.json) permite testar os endpoints em um banco descartável.
 
-As branches seguirão o padrão:
+## Arquitetura e decisões
 
-`feature/nome-do-modulo`
+```text
+React → API REST Spring Boot → serviços transacionais → Spring Data JPA → PostgreSQL
+```
 
----
+| Caminho | Conteúdo |
+| --- | --- |
+| [backend/](backend/) | Código Java em `com.vex.ecommerce`. Os pacotes `api`, `servico`, `modelo`, `persistencia`, `excecao` e `util` reúnem as camadas do sistema |
+| [backend/src/main/resources/](backend/src/main/resources/) | Configuração do Spring, schema e migrações SQL |
+| [frontend/](frontend/) | Interface React, camada de acesso à API, Bootstrap e testes com Playwright |
+| [docs/](docs/) | Diagramas, decisões das aulas, contrato da API e material da apresentação |
+| [.github/workflows/ci.yml](.github/workflows/ci.yml) | Verificações automatizadas em pushes e pull requests |
 
-## Decisões das Aulas 05 e 06
+- O pedido compõe seus itens e preserva o preço praticado em cada linha. O Java calcula o total com `BigDecimal`. O React soma os valores exatos antes de arredondar para exibição.
+- O domínio usa `ProcessadorPagamento`, implementado por estratégias de pagamento. No modo API, um pedido pendente só dá baixa no saldo quando o pagamento é confirmado. O checkout usa uma chave para recuperar a mesma compra em caso de reenvio.
+- O código do produto, o CPF e o número do pedido ficam fixos. A remoção de produto o inativa e preserva seus relacionamentos.
+- As regras didáticas de `PedidoUtils` incluem frete de R$ 7,50 por quilo iniciado, mínimo de R$ 12,00, frete grátis a partir de R$ 300,00 e desconto de 10% limitado a R$ 100,00. O checkout web apresenta o total dos itens.
 
-O [registro de herança da Aula 06](docs/a06-registro-de-heranca.md) detalha as regras de pagamento, a decisão de composição e o diagrama editável.
+## Testes
 
-O domínio passou a aplicar encapsulamento com validações nos setters,
-construtores e métodos que alteram estado. O código do produto, documentos,
-números de pedido e dados internos dos itens não podem ser alterados
-diretamente. A coleção de itens de `Pedido` é exposta como somente leitura.
+### Back-end
 
-Foram preservadas as decisões de negócio da equipe Vex:
+Com o container de desenvolvimento iniciado, crie uma base de testes separada uma vez. Os testes de integração criam um schema temporário.
 
-* Valor por quilo iniciado: R$ 7,50;
-* Frete mínimo: R$ 12,00;
-* Frete grátis a partir de R$ 300,00;
-* Taxa de desconto: 10%;
-* Desconto máximo: R$ 100,00.
+```powershell
+docker exec vex-postgres createdb -U vex vex_teste
+$env:VEX_TEST_DB_URL = 'jdbc:postgresql://127.0.0.1:5432/vex_teste'
+$env:VEX_TEST_DB_USUARIO = 'vex'
+$env:VEX_TEST_DB_SENHA = Read-Host 'Senha do PostgreSQL local' -MaskInput
+mvn -f backend/pom.xml clean verify
+```
 
-A migração monetária de `double` para `BigDecimal` alterou cinco arquivos:
-`Produto`, `ItemPedido`, `Pedido`, `PedidoUtils` e `Aplicacao`. Os cálculos
-passaram a usar `add`, `multiply` e `compareTo`, preservando os resultados
-anteriores.
+A suíte roda com JUnit 5 e Mockito. Abra `backend/target/site/jacoco/index.html` para ver a cobertura. Sem `VEX_TEST_DB_URL`, os cenários que exigem PostgreSQL são pulados.
 
-Foi criada a hierarquia `Pessoa`, com as subclasses `Cliente` e `Funcionario`,
-e a hierarquia de pagamentos composta por `FormaPagamento`, `CartaoCredito`,
-`Boleto` e `Pix`. O processamento é demonstrado por polimorfismo, sem
-condicionais de tipo.
+### Frontend
 
-A proposta de fazer `CarrinhoDeCompras` estender `ArrayList<ItemPedido>` foi
-recusada porque um carrinho não é uma lista. Essa herança também exporia
-operações como `clear()` sem passar pelas regras do domínio. A alternativa
-adotada é composição: uma lista privada de itens, modificada apenas pelos
-métodos de negócio e exposta como coleção somente leitura.
+```powershell
+cd frontend
+npm ci
+npm run lint
+npm run format:check
+npm test
+npm run build
+npx playwright install chromium
+npm run test:e2e
+```
 
----
+Por padrão, a suíte de navegador roda em modo simulado. Para o teste ponta a ponta com Spring e PostgreSQL, inicie o back-end em um banco descartável, defina `VEX_API_PROXY` e execute novamente `npm run test:e2e`. O [guia do frontend](frontend/README.md#testar) descreve os dois perfis. O [GitHub Actions](https://github.com/femazzi/ecommerce-pedidos-vex/actions) também executa os fluxos com PostgreSQL.
 
-## Decisões da Aula 07
+## Evolução por aula
 
-O pedido cria seus próprios itens e preserva o preço praticado em cada inclusão.
-Adições do mesmo produto geram linhas separadas, permitindo registrar preços diferentes.
-O pagamento é opcional durante a montagem e só fica vinculado após aprovação.
-Consulte o [modelo de domínio](docs/a07-modelo-de-dominio.md) para ver o diagrama e reproduzir os cenários de integridade.
+| Aulas | Registro |
+| --- | --- |
+| 01–05 | Estrutura do repositório, branches, `PedidoUtils`, domínio, encapsulamento e migração para `BigDecimal` |
+| 06–08 | [Herança](docs/a06-registro-de-heranca.md), [composição e diagrama do domínio](docs/a07-modelo-de-dominio.md) e [polimorfismo de pagamento](docs/a08-testes-funcionais.md) |
+| 09–11 | [Mapa de exceções](docs/a09-mapa-de-excecoes.md), [testes unitários](docs/a10-plano-de-testes.md) e [integração e cobertura](docs/a11-relatorio-de-cobertura.md) |
+| 12–14 | [JDBC inicial](docs/a12-persistencia-jdbc.md), [CRUD transacional](docs/a13-crud-transacional.md) e [migração para Spring Boot](docs/a14-migracao-spring.md) |
+| 15–16 | [API e CI](docs/a15-api-rest.md), [frontend integrado](frontend/README.md) e [demo local com dados e consultas](docs/demo/README.md) |
 
----
+## Matriz de Contribuições
 
-## Decisões da Aula 08
+| Integrante | Aulas e módulos | Arquivos principais | Evidências no Git | O que demonstra |
+| --- | --- | --- | --- | --- |
+| **Felipe Mazzi** | Clientes (A01–02), encapsulamento e pagamentos (A04–06 e A08), testes unitários (A10), JDBC inicial (A12), migração JPA (A14) e integração de catálogo e cadastros. | `Cliente.java`, `ProcessadorPagamento.java`, `ClienteTest.java`, `ServicoProduto.java`, `ProdutoRepository.java`, `Produtos.jsx` e `Clientes.jsx`. | [Cliente · `5cec076`](https://github.com/femazzi/ecommerce-pedidos-vex/commit/5cec076), [contrato de pagamento · `17662ad`](https://github.com/femazzi/ecommerce-pedidos-vex/commit/17662ad), [testes · `b2e7328`](https://github.com/femazzi/ecommerce-pedidos-vex/commit/b2e7328), [PR #10 · JDBC](https://github.com/femazzi/ecommerce-pedidos-vex/pull/10), [PR #13 · JPA](https://github.com/femazzi/ecommerce-pedidos-vex/pull/13), [PR #17 · Catálogo e cadastros](https://github.com/femazzi/ecommerce-pedidos-vex/pull/17) e [aprovação do #18](https://github.com/femazzi/ecommerce-pedidos-vex/pull/18#pullrequestreview-6179940525). | Inicia o Spring Boot, cadastra produto e cliente no React e confere os registros no banco. Abre a entidade JPA e seu repositório. |
+| **Eduardo Duran Teodoro** | Produtos (A01–02), composição e regras do pedido (A07), exceções (A09), testes de integração (A11), CRUD transacional (A13), API e CI (A15) e integração do checkout. | `Produto.java`, `Pedido.java`, `ItemPedido.java`, `EstoqueInsuficienteException.java`, `PedidoIT.java`, `PagamentoRecusadoIT.java`, `ServicoPedido.java`, `PedidoController.java` e `Checkout.jsx`. | [Produto · `648c41a`](https://github.com/femazzi/ecommerce-pedidos-vex/commit/648c41a), [composição · `1b5fe0d`](https://github.com/femazzi/ecommerce-pedidos-vex/commit/1b5fe0d), [rollback · `0ad90d5`](https://github.com/femazzi/ecommerce-pedidos-vex/commit/0ad90d5), [PR #12 · CRUD transacional](https://github.com/femazzi/ecommerce-pedidos-vex/pull/12), [PR #16 · API e CI](https://github.com/femazzi/ecommerce-pedidos-vex/pull/16), [PR #18 · Checkout](https://github.com/femazzi/ecommerce-pedidos-vex/pull/18) e [aprovação do #17](https://github.com/femazzi/ecommerce-pedidos-vex/pull/17#pullrequestreview-6179897020). | Monta o pedido com dois itens, provoca a recusa, aprova por Pix e mostra o comprovante e a baixa no estoque. Abre o teste de integração do fluxo. |
 
-O pedido usa o contrato `ProcessadorPagamento`. O boleto fica pendente até a
-compensação e o vale-compras demonstra a extensão do módulo sem mudar o domínio existente.
-O [registro funcional](docs/a08-testes-funcionais.md) descreve os cenários e a prova de extensão.
+O [guia da demo da Aula 16](docs/demo/README.md) reúne os dados fictícios,
+os `SELECT` e a sequência da apresentação.
 
----
+## Fluxo de trabalho
 
-## Decisões da Aula 09
-
-Cadastro, estoque e pagamento distinguem entradas inválidas de falhas de negócio recuperáveis.
-O [mapa de exceções](docs/a09-mapa-de-excecoes.md) registra os tipos, as orientações
-exibidas no console e os cenários que servirão de base aos testes da Aula 10.
-
----
-
-## Decisões da Aula 10
-
-O domínio e o cadastro passam a ter testes unitários em JUnit 5, incluindo
-os cenários do mapa de exceções. A suíte registra 57 testes e 89,3% de
-cobertura de linhas no domínio. Consulte o [plano de testes](docs/a10-plano-de-testes.md)
-para reproduzir a execução e conferir a cobertura por classe.
-
----
-
-## Decisões da Aula 11
-
-Os testes de integração verificam aprovação, recusa com nova tentativa,
-bloqueio de pedido vazio e compensação do boleto. A suíte completa executa
-61 testes e cobre 93,9% das linhas do domínio. Confira a comparação com a
-Aula 10 no [relatório de cobertura](docs/a11-relatorio-de-cobertura.md).
-
----
-
-## Decisões da Aula 12
-
-O PostgreSQL armazena produtos, clientes, pedidos e itens com chaves
-geradas pelo banco. Os DAOs JDBC oferecem inclusão e consulta e preservam
-os preços praticados como `BigDecimal`. Veja a [configuração e a prova de
-persistência](docs/a12-persistencia-jdbc.md).
-
----
-
-## Decisões da Aula 13
-
-Os quatro DAOs JDBC implementam o contrato `Repositorio`. Produtos saem
-do catálogo por inativação. Clientes com pedidos e pedidos pagos ficam
-protegidos. A exclusão de um pedido aberto remove seus itens em cascata.
-A finalização grava pedido, itens e baixa de estoque na mesma transação.
-Veja as [políticas, os testes e a migração do banco](docs/a13-crud-transacional.md).
-
----
-
-## Decisões da Aula 14
-
-O back-end roda em Spring Boot 3.5.16 com Java 17. Quatro entidades JPA
-mapeiam o schema PostgreSQL existente. O Spring Data gera os repositórios
-e os serviços controlam as transações, incluindo a finalização do pedido.
-As validações de domínio e as políticas de exclusão continuam valendo.
-Veja como [iniciar, testar e conferir o registro da migração](docs/a14-migracao-spring.md).
-
----
-
-## Decisões da Aula 15
-
-A API REST expõe produtos, clientes, pedidos e itens em JSON, com DTOs
-validados e respostas de erro padronizadas. O pagamento simulado confirma
-o pedido, baixa o estoque e grava o comprovante em uma transação.
-O pipeline verifica Java com PostgreSQL e React com Playwright.
-Consulte o [contrato e o roteiro de teste da API](docs/a15-api-rest.md).
-
----
-
-## Frontend
-
-O React oferece catálogo navegável, gestão de produtos e clientes,
-carrinho persistente, checkout simulado e acompanhamento de pedidos.
-No modo padrão, produtos, clientes e pedidos são gravados pela API no
-PostgreSQL. O modo de demonstração roda com dados fictícios no navegador.
-Consulte o [guia do frontend](frontend/README.md) para rodar a aplicação
-e reproduzir os testes de interface.
-
----
+A branch `main` é protegida. Use branches como `feature/nome-do-modulo`, registre commits pequenos no formato `tipo: descrição` e envie as mudanças por pull request. A equipe revisa o diff e confere os checks antes do merge.
 
 ## Licença MIT
 
-Projeto **acadêmico**, desenvolvido para fins educacionais na **Faculdade de Tecnologia SENAI "Antonio Adolpho Lobbe"**.
-
----
+Projeto acadêmico distribuído sob a [licença MIT](LICENSE.txt).
 
 ## Status do Projeto
 
-**Em desenvolvimento — Aula 15**
+**Aulas 01 a 15 implementadas. Aula 16 em preparação para a apresentação.** O roteiro usa uma instância local com PostgreSQL e dados fictícios.
